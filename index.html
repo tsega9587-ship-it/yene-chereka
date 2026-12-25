@@ -44,7 +44,14 @@ section{padding-block:clamp(56px,8vw,100px)}
 @media(min-width:680px){.any{grid-template-columns:1fr 1fr}}
 .any canvas{max-width:340px;margin:auto}
 label{display:block;margin-top:24px;font-weight:500}
-input{font:inherit;color:inherit;background:var(--deep);border:1px solid #6d9698;border-radius:10px;min-height:48px;padding:0 14px;margin-top:6px;width:min(100%,260px)}
+#date,select{font:inherit;color:inherit;background:var(--deep);border:1px solid #6d9698;border-radius:12px;min-height:3em;padding:0 1em;cursor:pointer}
+#date{display:block;width:min(100%,16em);margin-top:6px;text-align:left}#date:hover{border-color:var(--rose)}
+select{padding:0 .5em;font-size:max(16px,1em)}select option{background:#0b2a35;color:#f1f0e4}
+#picker{width:min(620px,calc(100% - 24px));padding:12px clamp(12px,3vw,30px) 28px}
+#picker .shut{margin-right:0}#picker .bar button{margin:0}#picker .bar>div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#picker .cal canvas{width:clamp(28px,7vw,40px);margin:0}
+#picker .cal button{width:auto;height:auto;margin:0;border:1px solid transparent;border-radius:12px;font:500 17px/1.1 "Alegreya Sans",sans-serif;padding:8px 0 6px;display:grid}
+#picker .cal .now{background:var(--rose)}
 
 #letter{position:relative;overflow:hidden;background:linear-gradient(var(--deep),#12414e);padding-bottom:0}
 .page{position:relative;display:grid;gap:36px;align-items:center}
@@ -59,13 +66,13 @@ input{font:inherit;color:inherit;background:var(--deep);border:1px solid #6d9698
 .bar{display:flex;align-items:center;justify-content:space-between}
 .bar button,dialog button{width:46px;height:46px;border:0;border-radius:50%;background:none;color:inherit;font:28px/1 "Alegreya Sans",sans-serif;cursor:pointer}
 .bar button:hover{background:var(--sea)}
-#wk,#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-#wk{margin:12px 0 6px;font-size:15px;color:var(--soft)}
-#cal button{display:grid;justify-items:center;gap:4px;padding:7px 0 5px;border:1px solid transparent;border-radius:12px;background:none;color:inherit;font:500 16px/1.1 "Alegreya Sans",sans-serif;cursor:pointer}
-#cal button:hover{background:var(--sea)}
-#cal canvas{width:26px}
-#cal .now{background:var(--rose);color:#3a0d18}
-#cal .love{border-color:var(--rose)}
+.wk,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.wk{margin:12px 0 6px;font-size:15px;color:var(--soft)}
+.cal button{display:grid;justify-items:center;gap:4px;padding:7px 0 5px;border:1px solid transparent;border-radius:12px;background:none;color:inherit;font:500 16px/1.1 "Alegreya Sans",sans-serif;cursor:pointer}
+.cal button:hover{background:var(--sea)}
+.cal canvas{width:26px}
+.cal .now{background:var(--rose);color:#3a0d18}
+.cal .love{border-color:var(--rose)}
 dialog{width:min(440px,calc(100% - 32px));padding:14px 26px 32px;border:0;border-radius:24px;background:linear-gradient(#12414e,#0b2a35);color:var(--silver);text-align:center;box-shadow:0 20px 70px #000b}
 dialog::backdrop{background:#04141ccc}
 dialog button{display:block;margin-left:auto;margin-right:-12px}
@@ -88,15 +95,15 @@ footer p{margin:0 auto}
 .first .moon{width:min(100%,58svh)}
 h1{font-size:clamp(48px,min(4.8vw,9svh),116px)}h2{font-size:clamp(40px,3.2vw,72px)}h3{font-size:clamp(25px,1.9vw,42px)}
 body{font-size:clamp(17px,1.2vw,26px)}
-.small,.row span,#wk{font-size:clamp(15px,1vw,21px)}
+.small,.row span,.wk{font-size:clamp(15px,1vw,21px)}
 .go{min-height:3em;padding:0 1.7em;border-radius:3em}
 #list{display:grid;grid-template-columns:1fr 1fr;gap:5vw}
 .night,.night:nth-child(even){width:auto;margin-left:0;grid-template-columns:minmax(0,42%) 1fr;gap:2.4vw}
 .note{font-size:clamp(28px,2.3vw,50px)}
 .any{gap:6vw}.any canvas{max-width:min(100%,66svh)}
-#cal button{font-size:clamp(16px,1.1vw,24px);padding:.6em 0 .45em}#cal canvas{width:clamp(26px,2.6vw,56px)}
+.cal button{font-size:clamp(16px,1.1vw,24px);padding:.6em 0 .45em}.cal canvas{width:clamp(26px,2.6vw,56px)}
 .facts{gap:7vw}
-input{min-height:3em;width:min(100%,16em)}
+#picker{width:min(92vw,clamp(620px,46vw,980px))}#picker .cal canvas{width:min(3.4vw,5.6svh)}#picker .cal button{font-size:clamp(17px,1.2vw,26px)}
 .page{gap:6vw}.sky{max-width:min(100%,78svh)}
 .words p{font-size:clamp(20px,1.55vw,34px)}
 dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,12vw,250px)}dialog .note{font-size:clamp(23px,1.6vw,34px)}
@@ -157,8 +164,8 @@ dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,1
   </div>
   <div>
     <div class="bar"><button type="button" id="prev" aria-label="Previous month">&lsaquo;</button><h3 id="month" aria-live="polite"></h3><button type="button" id="next" aria-label="Next month">&rsaquo;</button></div>
-    <div id="wk" aria-hidden="true"></div>
-    <div id="cal"></div>
+    <div id="wk" class="wk" aria-hidden="true"></div>
+    <div id="cal" class="cal"></div>
   </div>
 </div></section>
 
@@ -166,8 +173,8 @@ dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,1
   <div>
     <h2>Find any night</h2>
     <p>A birthday, a trip, a night you couldn't sleep. Pick the date and see its moon.</p>
-    <label for="date">Which night?</label>
-    <input type="date" id="date" min="1900-01-01" max="2100-12-31">
+    <p id="which" style="margin-top:24px;font-weight:500">Which night?</p>
+    <button type="button" id="date" aria-describedby="which" aria-haspopup="dialog"></button>
     <p class="lit" id="found" aria-live="polite"></p>
   </div>
   <canvas id="pick" role="img" aria-label="The moon on the chosen night"></canvas>
@@ -197,6 +204,12 @@ dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,1
   <h3 id="popday"></h3>
   <p class="lit" id="popphase"></p>
   <p class="note" id="popfact"></p>
+</dialog>
+<dialog id="picker" aria-label="Choose a night">
+  <button type="button" class="shut" aria-label="Close">&times;</button>
+  <div class="bar"><button type="button" id="pprev" aria-label="Previous month">&lsaquo;</button><div><select id="pmonth" aria-label="Month"></select> <select id="pyear" aria-label="Year"></select></div><button type="button" id="pnext" aria-label="Next month">&rsaquo;</button></div>
+  <div class="wk" id="pwk" aria-hidden="true"></div>
+  <div class="cal" id="pcal"></div>
 </dialog>
 <aside id="ping" aria-label="Today's moon fact" hidden>
   <canvas aria-hidden="true"></canvas>
@@ -674,10 +687,26 @@ const close=()=>{ping.hidden=true;try{localStorage.setItem('moonFactSeen',today)
 ping.querySelector('button').addEventListener('click',close);ping.querySelector('a').addEventListener('click',close);
 
 // Any night
-const show=()=>{const v=$('date').value;if(!v)return;const t=at(v),p=phase(t);moon($('pick'),p.a,900);$('found').textContent=`${nice(t)}. ${p.text}`};
-$('date').addEventListener('input',show);
-const start=s=>{$('date').value=s?.d||'2020-01-01';show()};
-window.claude?.hot?.snapshot?.(()=>({d:$('date').value}));
+let picked='2020-01-01';const picker=$('picker'),pv=new Date(2020,0,1);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
+const show=()=>{const t=at(picked),p=phase(t);moon($('pick'),p.a,900);$('date').textContent=nice(t);$('found').textContent=p.text};
+$('pwk').innerHTML=$('wk').innerHTML;
+$('pmonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2020,i,1).toLocaleDateString('en',{month:'long'})}</option>`).join('');
+$('pyear').innerHTML=Array.from({length:201},(_,i)=>`<option>${1900+i}</option>`).join('');
+const grid=()=>{const y=pv.getFullYear(),m=pv.getMonth(),n=new Date(y,m+1,0).getDate();$('pmonth').value=m;$('pyear').value=y;
+  $('pprev').disabled=y===1900&&!m;$('pnext').disabled=y===2100&&m===11;
+  $('pcal').innerHTML=Array.from({length:n},(_,i)=>`<button type="button"${i?'':` style="grid-column:${pv.getDay()+1}"`}><canvas aria-hidden="true"></canvas>${i+1}</button>`).join('');
+  [...$('pcal').children].forEach((e,i)=>{const d=new Date(y,m,i+1);moon(e.firstChild,angle(new Date(y,m,i+1,21).getTime()),110);
+    e.setAttribute('aria-label',nice(d));if(iso(d)===picked)e.className='now';
+    e.addEventListener('click',()=>{picked=iso(d);show();picker.close()})})};
+const go=(y,m)=>{pv.setFullYear(y,m,1);grid()};
+$('date').addEventListener('click',()=>{const[y,m]=picked.split('-').map(Number);go(y,m-1);picker.showModal()});
+$('pprev').addEventListener('click',()=>go(pv.getFullYear(),pv.getMonth()-1));$('pnext').addEventListener('click',()=>go(pv.getFullYear(),pv.getMonth()+1));
+$('pmonth').addEventListener('change',()=>go(pv.getFullYear(),+$('pmonth').value));$('pyear').addEventListener('change',()=>go(+$('pyear').value,pv.getMonth()));
+picker.querySelector('.shut').addEventListener('click',()=>picker.close());
+picker.addEventListener('click',e=>{if(e.target===picker){const b=picker.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)picker.close()}});
+const start=s=>{if(/^\d{4}-\d\d-\d\d$/.test(s?.d))picked=s.d;show()};
+window.claude?.hot?.snapshot?.(()=>({d:picked}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 
 // Letter: full moon in a heart of stars
