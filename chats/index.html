@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Our chats</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="sea.css">
+</head>
+<body class="locked">
+<div id="lock">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="70" fill="#f1f0e4"/><g fill="#c9cfc3"><circle cx="76" cy="72" r="16"/><circle cx="124" cy="66" r="10"/><circle cx="66" cy="112" r="9"/><circle cx="136" cy="118" r="14"/></g><circle cx="100" cy="94" r="13" fill="#082029"/><path fill="#082029" d="M94 98h12l8 38H86Z"/></svg>
+  <h1>Our chats</h1>
+  <form id="form" novalidate>
+    <p id="say">Type our PIN to open the door.</p>
+    <label id="linkbox" hidden>Private link <input id="link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here"></label>
+    <label>PIN <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+    <button id="open" type="submit">Open the door</button>
+    <p id="err" role="alert"></p>
+  </form>
+  <a href="../">Back to the moon</a>
+</div>
+<header hidden>
+  <a class="brand" href="#story" id="brand"></a>
+  <nav aria-label="Sections">
+    <a href="#story">Story</a><a href="#chat">Chat</a><a href="#search">Search</a><a href="#favorites">Favorites</a><a href="#numbers">Numbers</a>
+  </nav>
+  <button class="btn" type="button" id="relock">Lock</button>
+</header>
+<main id="main" tabindex="-1" hidden></main>
+<div id="toast" role="status"></div>
+<noscript>Please turn on JavaScript to open this page.</noscript>
+<script src="door.js"></script>
+</body>
+</html>

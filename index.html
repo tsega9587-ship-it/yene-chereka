@@ -106,6 +106,20 @@ dialog .note{font-size:23px;margin:16px auto 0}
 @media(prefers-reduced-motion:no-preference){#star.idle svg{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translate(12px,9px)}}#star.gone{transition:transform .7s ease-in,opacity .7s;transform:translate(340px,210px);opacity:0}}
 footer{position:relative;text-align:center;margin-top:70px;padding:30px 18px 38px;background:#061920}
 footer p{margin:0 auto}
+#story{background:linear-gradient(var(--deep),#06161e 30%,#0b2a35);overflow:hidden}
+#lights{display:block;width:100%;margin-top:28px}
+#lights .wire{fill:none;stroke:#6d9698;stroke-opacity:.6;stroke-width:1.2}
+#lights g{cursor:pointer;--c:color-mix(in srgb,#ffe3b0 calc(var(--on)*100%),#35555d)}
+#lights .halo{fill:url(#glow);opacity:calc(var(--on)*.65)}
+#lights .bulb{fill:var(--c)}#lights .hit{fill:transparent}
+#lights g:hover .bulb,#lights .on .bulb{fill:var(--rose)}
+.sums{display:grid;grid-template-columns:repeat(2,1fr);gap:28px clamp(18px,4vw,56px);margin:40px 0 0}
+@media(min-width:760px){.sums{grid-template-columns:repeat(4,1fr)}}
+.sums div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.sums dd{margin:0;font:clamp(36px,4vw,76px)/1.05 Marcellus,Georgia,serif}.sums dt{color:var(--soft);margin-top:6px}
+.door{display:grid;grid-template-columns:clamp(84px,14vw,190px) 1fr;gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(48px,7vw,88px)}
+.door svg{width:100%}
+@media(prefers-reduced-motion:no-preference){#lights .halo{animation:shine 6s ease-in-out var(--w) infinite}@keyframes shine{50%{opacity:var(--on)}}}
 /* Computers: fill the screen and scale up with it */
 @media(min-width:1000px){
 .wrap{max-width:none;padding-inline:8vw}
@@ -165,6 +179,25 @@ dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,1
   <h2>The moon was there</h2>
   <p>Before I knew you, and ever since.</p>
   <div id="list"></div>
+</div></section>
+
+<section id="story"><div class="wrap">
+  <h2>Our story under the moon</h2>
+  <p>One light for every month since your first “Hi”. The brighter it glows, the more we talked.</p>
+</div>
+  <svg id="lights" role="img" aria-label="String lights, one for each month. They start faint in 2022 and shine brightly from 2025."></svg>
+  <div class="wrap">
+  <p class="lit" id="light" aria-live="polite">Tap a light to see its month.</p>
+  <dl class="sums">
+    <div><dt>days since your first “Hi”</dt><dd id="since"></dd></div>
+    <div><dt>messages</dt><dd>147,299</dd></div>
+    <div><dt>calls</dt><dd>1,026</dd></div>
+    <div><dt>days in a row without missing one</dt><dd>345</dd></div>
+  </dl>
+  <div class="door">
+    <svg viewBox="0 0 120 150" aria-hidden="true"><path fill="#061920" stroke="#6d9698" stroke-width="2" d="M10 148V60a50 50 0 0 1 100 0v88Z"/><path fill="#ff9fae" d="M72 42a22 22 0 1 0 6 33 19 19 0 0 1-6-33Z"/><circle cx="60" cy="108" r="7" fill="#f1f0e4"/><path fill="#f1f0e4" d="M57 110h6l4 20H53Z"/></svg>
+    <div><h3>Our chats</h3><p>Every word we wrote is behind this door. It opens only with our private link and our PIN.</p><a class="go" href="chats/">Open the door</a></div>
+  </div>
 </div></section>
 
 <section id="week"><div class="wrap">
@@ -260,8 +293,12 @@ dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,1
 // ---- Personal parts: edit these ----
 const nights=[
  ['July 7','The night you were born','This was the moon over your very first night.',80.7,'Waxing crescent, 42% lit'],
- ['2022','Our first text','One small message, and you became part of my life.']
+ ['2022-09-24','Our first text','One small “Hi” under an almost dark sky, and you became part of my life.'],
+ ['2024-11-15','“Love u ❤”','You wrote it to me on a night when the moon was full.'],
+ ['2025-01-05','“I love you”','The first night we both said it.']
 ];
+// Messages per month, from the first one on. Each number is one light.
+const months=[62,83,326,598,57,66,107,52,521,4229,845,145,167,29,83,19,168,93,91,159,535,220,190,3,152,95,95,951,4544,1736,4125,5706,4206,6059,3970,5436,7917,7405,6694,7488,6717,6038,6397,4829,4229,8511,4737,6867,5265,5959,6424,5899],firstText='2022-09-24';
 const notes=['Rest well tonight. I am thinking of you.','New week, same moon, same me loving you.','If today was heavy, let the moon hold it for a while.','Halfway through the week. Look up for me.','I hope something made you laugh today.','Save me a seat under the sky tonight.','No plans needed. Just you, me and the moon.'];
 const letters=[
  ['you miss me','Close your eyes for a moment. I am probably thinking of you right now. Then look for the moon. If you can see it, we are looking at the same sky, and I am not as far away as it feels.'],
@@ -699,6 +736,19 @@ $('list').innerHTML=nights.map(()=>'<article class="night"><canvas aria-hidden="
 [...$('list').children].forEach((e,i)=>{const[d,h,m,a,note]=nights[i],full=/^\d+-\d+-\d+$/.test(d),t=full?at(d):0,p=full?phase(t):{a:a??180}; // without a full date: the given moon, or a full one
   moon(e.querySelector('canvas'),p.a,560);e.querySelector('h3').textContent=h;
   e.querySelector('.lit').textContent=full?`${nice(t)}. ${p.text}`:note?`${d}. ${note}`:d;e.querySelector('.msg').textContent=m});
+
+// String lights, one for each month we talked
+const lightsUp=()=>{const box=$('lights'),wide=box.clientWidth>760,W=wide?1400:390,rows=wide?2:4,per=Math.ceil(months.length/rows),gap=wide?96:58,sag=wide?54:24,b=wide?8:5.5,top=Math.max(...months);
+  box.setAttribute('viewBox',`0 0 ${W} ${gap*rows+sag+10}`);
+  box.innerHTML='<defs><radialGradient id="glow"><stop stop-color="#ffe0a8"/><stop offset=".35" stop-color="#ffd08a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient></defs>'+Array.from({length:rows},(_,q)=>{const y0=12+q*gap;
+    return`<path class="wire" d="M0 ${y0}Q${W/2} ${y0+sag*2} ${W} ${y0}"/>`+months.slice(q*per,q*per+per).map((n,i)=>{const t=(i+.5)/per,x=t*W,y=y0+sag*4*t*(1-t)+b+3,on=(.08+.92*Math.sqrt(n/top)).toFixed(2);
+      return`<g data-i="${q*per+i}" style="--on:${on};--w:${-(i*7+q*3)%11*.55}s"><circle class="halo" cx="${x}" cy="${y}" r="${b*3.8}"/><ellipse class="bulb" cx="${x}" cy="${y}" rx="${b*.78}" ry="${b}"/><circle class="hit" cx="${x}" cy="${y}" r="${W/per/2}"/></g>`}).join('')}).join('');
+  box.dataset.wide=wide};
+lightsUp();addEventListener('resize',()=>{if(($('lights').clientWidth>760)!==($('lights').dataset.wide==='true'))lightsUp()});
+$('lights').addEventListener('click',e=>{const g=e.target.closest('g');if(!g)return;const i=+g.dataset.i,[y,m]=firstText.split('-').map(Number);
+  $('lights').querySelector('.on')?.classList.remove('on');g.classList.add('on');
+  $('light').textContent=`${new Date(y,m-1+i,1).toLocaleDateString('en',{month:'long',year:'numeric'})}: ${months[i].toLocaleString('en-US')} messages`});
+$('since').textContent=Math.round((new Date().setHours(12,0,0,0)-new Date(firstText+'T12:00:00'))/DAY).toLocaleString('en-US');
 
 // Week ahead and next full moon
 let f=now;while(!(angle(f)<180&&angle(f+36e5)>=180))f+=36e5;
