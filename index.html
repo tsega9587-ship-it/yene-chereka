@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yene Chereka</title>
+<meta name="claude:search" content="A romantic moon website: a moonlit sea with tonight's real moon phase, special dates each shown with the moon from that night, the week ahead with a small nightly note, a daily moon fact that pops up like a notification, a calendar where tapping a date opens its message, a picker for any date, and a love letter under a full moon. Deep sea blue and silver with rose. Also a moon phase gift page or digital love letter.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital@0;1&family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#082029;--sea:#0e3440;--silver:#f1f0e4;--soft:#b9cfce;--rose:#ff9fae}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--deep);color:var(--silver);font:17px/1.55 "Alegreya Sans",Candara,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,52px)}h2{font-size:clamp(32px,4.5vw,44px)}h3{font-size:25px}
+p{margin:12px 0 0;max-width:36em}
+canvas{display:block;width:100%;aspect-ratio:1}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(5vw,18px)}
+.lit{color:var(--rose);font-weight:500}
+.small{font-size:15px;color:var(--soft)}
+
+header{position:relative;min-height:max(100svh,660px);overflow:hidden;background:linear-gradient(#071a23,#0f3a47 52%,#3f6a70 72%)}
+.stars,.scene{position:absolute;inset:0;width:100%;height:100%}
+.scene{top:auto;bottom:0;height:34%}
+.first{position:relative;display:grid;gap:22px;padding-top:clamp(28px,8vh,90px)}
+.first .moon{width:min(66vw,38svh);margin:auto;border-radius:50%;box-shadow:0 0 90px 12px #d9e8dc40}
+.go{display:inline-flex;align-items:center;min-height:46px;margin-top:20px;padding:0 24px;border-radius:30px;background:var(--rose);color:#3a0d18;font-weight:700;text-decoration:none}
+@media(min-width:680px){.first{grid-template-columns:1fr 1.1fr;align-items:center}.first .moon{width:min(100%,54svh)}}
+
+section{padding-block:clamp(56px,8vw,100px)}
+.night{display:grid;grid-template-columns:minmax(0,34%) 1fr;gap:clamp(20px,5vw,56px);align-items:center;margin-top:clamp(36px,6vw,60px)}
+.night p{margin-top:8px}
+@media(min-width:680px){.night{width:76%}.night:nth-child(even){margin-left:24%}}
+
+#week{background:var(--sea)}
+.row{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(6px,2vw,26px);margin-top:36px;text-align:center}
+.row span{display:block;margin-top:8px;font-size:15px}
+.note{font:italic clamp(23px,3.4vw,32px)/1.35 Alegreya,Georgia,serif;margin-top:36px;max-width:26em}
+
+.any{display:grid;gap:32px;align-items:center}
+@media(min-width:680px){.any{grid-template-columns:1fr 1fr}}
+.any canvas{max-width:340px;margin:auto}
+label{display:block;margin-top:24px;font-weight:500}
+input{font:inherit;color:inherit;background:var(--deep);border:1px solid #6d9698;border-radius:10px;min-height:48px;padding:0 14px;margin-top:6px;width:min(100%,260px)}
+
+#letter{position:relative;overflow:hidden;background:linear-gradient(var(--deep),#12414e);padding-bottom:0}
+.page{position:relative;display:grid;gap:36px;align-items:center}
+@media(min-width:800px){.page{grid-template-columns:1fr 1.15fr}}
+.sky{position:relative;max-width:440px;width:100%;margin:auto}
+.sky canvas{position:relative;z-index:1;width:54%;margin:23% auto}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.words p{font:clamp(19px,2.4vw,22px)/1.55 Alegreya,Georgia,serif}
+.facts{display:grid;gap:clamp(32px,5vw,64px)}
+@media(min-width:760px){.facts{grid-template-columns:1.1fr 1fr}}
+.facts .note{margin-top:20px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.bar button,dialog button{width:46px;height:46px;border:0;border-radius:50%;background:none;color:inherit;font:28px/1 "Alegreya Sans",sans-serif;cursor:pointer}
+.bar button:hover{background:var(--sea)}
+#wk,#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+#wk{margin:12px 0 6px;font-size:15px;color:var(--soft)}
+#cal button{display:grid;justify-items:center;gap:4px;padding:7px 0 5px;border:1px solid transparent;border-radius:12px;background:none;color:inherit;font:500 16px/1.1 "Alegreya Sans",sans-serif;cursor:pointer}
+#cal button:hover{background:var(--sea)}
+#cal canvas{width:26px}
+#cal .now{background:var(--rose);color:#3a0d18}
+#cal .love{border-color:var(--rose)}
+dialog{width:min(440px,calc(100% - 32px));padding:14px 26px 32px;border:0;border-radius:24px;background:linear-gradient(#12414e,#0b2a35);color:var(--silver);text-align:center;box-shadow:0 20px 70px #000b}
+dialog::backdrop{background:#04141ccc}
+dialog button{display:block;margin-left:auto;margin-right:-12px}
+dialog canvas{width:150px;margin:0 auto 20px}
+dialog .note{font-size:23px;margin:16px auto 0}
+#ping{position:fixed;z-index:5;right:16px;bottom:16px;width:min(390px,calc(100% - 32px));display:grid;grid-template-columns:46px 1fr 44px;gap:12px;align-items:start;padding:14px 8px 14px 14px;border-radius:18px;background:var(--silver);color:#0b2a35;box-shadow:0 12px 40px #0009}
+#ping[hidden]{display:none}
+#ping canvas{border-radius:50%;background:#0b2a35}
+#ping a{text-decoration:none}
+#ping strong,#ping span{display:block}
+#ping button{width:44px;height:44px;margin-top:-8px;border:0;border-radius:50%;background:none;color:inherit;font:26px/1 "Alegreya Sans",sans-serif;cursor:pointer}
+#ping :focus-visible{outline-color:#0b2a35}
+@media(prefers-reduced-motion:no-preference){#ping{animation:up .6s 1.2s both}@keyframes up{from{transform:translateY(140%)}}}
+footer{position:relative;text-align:center;margin-top:70px;padding:30px 18px 38px;background:#061920}
+footer p{margin:0 auto}
+@media(prefers-reduced-motion:no-preference){.boat{animation:bob 6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(4px)}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="stars" aria-hidden="true"></svg>
+  <svg class="scene" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#4b7b80"/><stop offset="1" stop-color="#082029"/></linearGradient></defs>
+    <path fill="#31606a" d="M0 70Q120 20 240 48T470 78H1200V100H0ZM720 80Q860 26 990 44T1200 18V100H720Z"/>
+    <rect y="76" width="1200" height="224" fill="url(#w)"/>
+    <g id="glint" stroke="#f1f0e4" stroke-linecap="round"></g>
+    <g class="boat">
+      <path fill="#061920" d="M520 178Q600 194 684 174Q668 212 640 214H562Q534 210 520 178Z"/>
+      <path fill="#061920" d="M568 190Q566 156 583 152Q600 156 602 190ZM598 190Q598 160 613 156Q632 160 632 190Z"/>
+      <circle cx="585" cy="143" r="10" fill="#061920"/><circle cx="608" cy="147" r="9.500" fill="#061920"/>
+      <path fill="#061920" d="M600 142Q612 132 619 146Q624 162 618 172Z"/>
+      <path stroke="#f1f0e4" stroke-width="1.500" opacity=".7" fill="none" d="M521 178Q600 194 683 174"/>
+      <path fill="#061920" opacity=".35" d="M540 219H664L636 230H566Z"/>
+    </g>
+    <path fill="#061920" d="M0 238Q130 216 260 262T480 300H0ZM1200 226Q1060 236 960 274T820 300H1200Z"/>
+  </svg>
+  <div class="wrap first">
+    <div>
+      <h1>Feker, this moon is for you</h1>
+      <p>I can't give it to you, so I made you a place where it is always yours.</p>
+      <p class="lit" id="tonight"></p>
+      <a class="go" href="#nights">See our nights</a>
+    </div>
+    <div class="moon"><canvas id="hero" role="img" aria-label="Tonight's moon"></canvas></div>
+  </div>
+</header>
+
+<main>
+<section id="nights"><div class="wrap">
+  <h2>The moon was there</h2>
+  <p>Before I knew you, and ever since.</p>
+  <div id="list"></div>
+</div></section>
+
+<section id="week"><div class="wrap">
+  <h2 id="full"></h2>
+  <div class="row" id="days"></div>
+  <p class="note" id="note"></p>
+  <p class="small">A different note appears each night of the week.</p>
+</div></section>
+
+<section id="facts"><div class="wrap facts">
+  <div>
+    <h2>Today's moon fact</h2>
+    <p class="note" id="fact"></p>
+    <p class="small">There is a different one for every day of the year. Tap a date to open it.</p>
+  </div>
+  <div>
+    <div class="bar"><button type="button" id="prev" aria-label="Previous month">&lsaquo;</button><h3 id="month" aria-live="polite"></h3><button type="button" id="next" aria-label="Next month">&rsaquo;</button></div>
+    <div id="wk" aria-hidden="true"></div>
+    <div id="cal"></div>
+  </div>
+</div></section>
+
+<section style="background:var(--sea)"><div class="wrap any">
+  <div>
+    <h2>Find any night</h2>
+    <p>A birthday, a trip, a night you couldn't sleep. Pick the date and see its moon.</p>
+    <label for="date">Which night?</label>
+    <input type="date" id="date" min="1900-01-01" max="2100-12-31">
+    <p class="lit" id="found" aria-live="polite"></p>
+  </div>
+  <canvas id="pick" role="img" aria-label="The moon on the chosen night"></canvas>
+</div></section>
+
+<section id="letter">
+  <svg class="stars" aria-hidden="true"></svg>
+  <div class="wrap page">
+    <div class="sky">
+      <canvas id="fullmoon" role="img" aria-label="A full moon inside a heart-shaped constellation"></canvas>
+      <svg id="heart" viewBox="0 0 400 400" aria-hidden="true"></svg>
+    </div>
+    <div class="words">
+      <h2>Enat ❤️❤️❤️</h2>
+      <p>You love the moon, so now I can't see it without thinking of you. It comes up, and there you are in my mind, before anything else.</p>
+      <p>The moon changes every night and is still the same moon. That is how I want to love you: through the bright nights, and the ones when we can hardly see the light.</p>
+      <p>Wherever you are, if you can see it, I am under it too.</p>
+      <p class="lit">Yours, every phase</p>
+    </div>
+  </div>
+  <footer><p class="small">Feker, Enat, Elbi. Every name I call you, under the same moon.</p></footer>
+</section>
+</main>
+<dialog id="pop" aria-labelledby="popday">
+  <button type="button" aria-label="Close">&times;</button>
+  <canvas aria-hidden="true"></canvas>
+  <h3 id="popday"></h3>
+  <p class="lit" id="popphase"></p>
+  <p class="note" id="popfact"></p>
+</dialog>
+<aside id="ping" aria-label="Today's moon fact" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <a href="#facts"><strong>Moon fact for today</strong><span></span></a>
+  <button type="button" aria-label="Close">&times;</button>
+</aside>
+
+<script>
+{
+// ---- Personal parts: edit these ----
+const nights=[
+ ['July 7','The night you were born','This was the moon over your very first night.',80.7,'Waxing crescent, 42% lit'],
+ ['2022','Our first text','One small message, and you became part of my life.']
+];
+const notes=['Rest well tonight. I am thinking of you.','New week, same moon, same me loving you.','If today was heavy, let the moon hold it for a while.','Halfway through the week. Look up for me.','I hope something made you laugh today.','Save me a seat under the sky tonight.','No plans needed. Just you, me and the moon.'];
+// One moon fact for every date of the year (month-day)
+const facts={
+ '01-01':"Footprints on the moon can last for millions of years, because there is no wind or rain to wipe them away.",
+ '01-02':"On this day in 1959, Luna 1 was launched. It became the first spacecraft to fly past the moon.",
+ '01-03':"On this day in 2019, China's Chang'e 4 made the first ever landing on the far side of the moon.",
+ '01-04':"There is a place on the moon named Mare Serenitatis, the Sea of Serenity.",
+ '01-05':"During a total lunar eclipse, the moon turns copper red, lit by all the sunrises and sunsets on Earth.",
+ '01-06':"The moon has a crater called Sklodowska, named after Marie Curie, using the name she was born with.",
+ '01-07':"On this night in 1610, Galileo first saw the moons of Jupiter. Until then, ours was the only moon anyone knew.",
+ '01-08':"Spring tides have nothing to do with the season. They come with every new and full moon.",
+ '01-09':"In Japanese, the moon is called tsuki.",
+ '01-10':"One of the largest known craters in the solar system is on the moon's far side. It is about 2,500 km wide.",
+ '01-11':"The moon's surface area is about 38 million square km, somewhat less than the area of Asia.",
+ '01-12':"There is a place on the moon named Sinus Successus, the Bay of Success.",
+ '01-13':"Jupiter's moon Io has hundreds of active volcanoes.",
+ '01-14':"The moon has a crater called Aryabhata, named after the Indian astronomer and mathematician.",
+ '01-15':"January's full moon is often called the Wolf Moon.",
+ '01-16':"In Tibetan, the moon is called dawa.",
+ '01-17':"Gene Cernan wrote his daughter's initials in the moon dust.",
+ '01-18':"The moon has a crater called Aristarchus, named after the Greek astronomer. It is one of the brightest spots on the moon.",
+ '01-19':"On this day in 2024, Japan landed on the moon for the first time, with a spacecraft called SLIM. It ended up on its nose.",
+ '01-20':"Moonlight takes only about 1.3 seconds to reach your eyes.",
+ '01-21':"A lunar eclipse is safe to watch with your bare eyes.",
+ '01-22':"In Swedish, the moon is called måne.",
+ '01-23':"The moon travels around Earth at about 1 km every second.",
+ '01-24':"There is a place on the moon named Oceanus Procellarum, the Ocean of Storms. It is the largest dark plain on the moon.",
+ '01-25':"Astronauts left mirrors on the moon. Scientists still bounce lasers off them to measure its distance.",
+ '01-26':"The moon has a crater called Leavitt, named after Henrietta Leavitt, whose work let us measure distances to galaxies.",
+ '01-27':"There are caves on the moon. Some are tunnels left by ancient rivers of lava.",
+ '01-28':"Saturn's moon Iapetus is dark on one side and bright on the other.",
+ '01-29':"In Welsh, the moon is called lleuad.",
+ '01-30':"June's full moon is often called the Strawberry Moon.",
+ '01-31':"On this day in 1971, Apollo 14 set off for the moon.",
+ '02-01':"There is a place on the moon named Sinus Aestuum, the Seething Bay.",
+ '02-02':"Georges Méliès made a famous film about a trip to the moon in 1902.",
+ '02-03':"On this day in 1966, Luna 9 made the first soft landing on the moon and sent back pictures from the surface.",
+ '02-04':"In Arabic, the moon is called qamar.",
+ '02-05':"On this day in 1971, Apollo 14 landed in the hills of Fra Mauro.",
+ '02-06':"On this day in 1971, astronaut Alan Shepard hit two golf balls on the moon.",
+ '02-07':"The moon looks bright, but its surface is really about as dark as worn asphalt.",
+ '02-08':"Ordinary binoculars are enough to see craters on the moon.",
+ '02-09':"There is a place on the moon named Mare Cognitum, the Sea That Has Become Known.",
+ '02-10':"Gibbous comes from a Latin word that means humped.",
+ '02-11':"The moon has a crater called Mendeleev, named after the chemist who created the periodic table.",
+ '02-12':"In China, Japan and Korea, people see a rabbit in the moon's dark patches.",
+ '02-13':"In Zulu, the moon is called inyanga.",
+ '02-14':"There is a place on the moon called Sinus Amoris, the Bay of Love. Happy Valentine's Day, Feker.",
+ '02-15':"Some moon rocks have landed on Earth by themselves, as meteorites.",
+ '02-16':"There is a place on the moon named Lacus Hiemalis, the Lake of Winter.",
+ '02-17':"Uranus has moons named after characters from Shakespeare, such as Titania, Oberon and Juliet.",
+ '02-18':"November's full moon is often called the Beaver Moon.",
+ '02-19':"The moon has a crater called Planck, named after the physicist Max Planck.",
+ '02-20':"Dung beetles can use the moon's light to walk in a straight line.",
+ '02-21':"There is a place on the moon named Mare Crisium, the Sea of Crises. It is a neat dark oval that you can see without a telescope.",
+ '02-22':"On this day in 2024, a lander called Odysseus became the first one built by a private company to land softly on the moon.",
+ '02-23':"The moon travels all the way around Earth in about 27.3 days.",
+ '02-24':"The moon has a crater called Tereshkova, named after Valentina Tereshkova, the first woman in space.",
+ '02-25':"There is no sound on the moon, because there is no air to carry it.",
+ '02-26':"From the moon, Earth looks almost four times as wide as the moon looks to us.",
+ '02-27':"In Mandarin Chinese, the moon is called yueliang.",
+ '02-28':"In Hawaiian legend, the goddess Hina grew tired of her work on Earth and went to live on the moon.",
+ '02-29':"There is a place on the moon named Lacus Felicitatis, the Lake of Happiness.",
+ '03-01':"Apollo 16 astronaut Charles Duke left a photo of his family on the moon.",
+ '03-02':"On this day in 2025, the Blue Ghost lander touched down in the Sea of Crises.",
+ '03-03':"On this day in 1969, Apollo 9 took off to test the moon lander in orbit around Earth.",
+ '03-04':"The moon has a crater called Peary, named after the explorer Robert Peary. It is near the moon's north pole.",
+ '03-05':"Saturn has more known moons than any other planet.",
+ '03-06':"The moon rises about 50 minutes later each day, on average.",
+ '03-07':"In Estonian, the moon is called kuu.",
+ '03-08':"A rainbow made by moonlight is called a moonbow. It usually looks white to our eyes.",
+ '03-09':"The moon has a crater called Ptolemaeus, named after Ptolemy, the ancient astronomer of Alexandria.",
+ '03-10':"The moon is about 4.5 billion years old. Most scientists think it formed after a giant collision with the young Earth.",
+ '03-11':"In Hungarian, the moon is called hold.",
+ '03-12':"The moon is slowly shrinking as its inside cools, and its surface wrinkles a little.",
+ '03-13':"There is a place on the moon named Sinus Roris, the Bay of Dew.",
+ '03-14':"The metal silver was linked with the moon for thousands of years.",
+ '03-15':"The Islamic calendar follows the moon, and each month begins with the new crescent.",
+ '03-16':"The moon has a crater called Julius Caesar, named after the Roman leader who reformed the calendar.",
+ '03-17':"Driving to the moon at 100 km an hour without stopping would take more than five months.",
+ '03-18':"In Basque, the moon is called ilargi.",
+ '03-19':"The moon is about 384,400 km away from us on average.",
+ '03-20':"There is a place on the moon named Mare Marginis, the Sea of the Edge.",
+ '03-21':"A lunar eclipse can happen only at full moon.",
+ '03-22':"The moon helps keep Earth's tilt steady, and that helps keep our seasons regular.",
+ '03-23':"In French, the moon is called lune.",
+ '03-24':"A second full moon in one month is called a blue moon. It happens about every two to three years.",
+ '03-25':"There is a place on the moon named Mare Undarum, the Sea of Waves.",
+ '03-26':"Mons Huygens, the tallest mountain on the moon, rises about 5.5 km.",
+ '03-27':"The moon has a crater called Darwin, named after Charles Darwin.",
+ '03-28':"Jupiter's moon Europa probably hides a salty ocean under its ice.",
+ '03-29':"February's full moon is often called the Snow Moon.",
+ '03-30':"In Hausa, the moon is called wata.",
+ '03-31':"Mount Marilyn on the moon is named after the wife of Apollo 8 astronaut Jim Lovell.",
+ '04-01':"There is a place on the moon named Lacus Lenitatis, the Lake of Softness.",
+ '04-02':"Only 12 people have ever walked on the moon in the Apollo missions.",
+ '04-03':"On this day in 1966, Luna 10 became the first spacecraft to orbit the moon.",
+ '04-04':"The moon has a crater called Gutenberg, named after the man who brought the printing press to Europe.",
+ '04-05':"In a total solar eclipse, the moon can hide the sun for up to about seven and a half minutes.",
+ '04-06':"The moon moves across the sky by about its own width every hour, compared with the stars behind it.",
+ '04-07':"There is a place on the moon named Mare Nectaris, the Sea of Nectar.",
+ '04-08':"The English word Monday means the moon's day.",
+ '04-09':"The moon has a crater called Collins, named after Michael Collins, who stayed in orbit while his crewmates walked on the moon.",
+ '04-10':"A temperature near 17°C was found in the shaded part of a deep pit on the moon. That is sweater weather.",
+ '04-11':"On this day in 1970, Apollo 13 left for the moon. It never landed, but all three astronauts came home.",
+ '04-12':"On this day in 1961, Yuri Gagarin became the first person in space. A crater on the moon's far side has his name.",
+ '04-13':"In Indonesian, the moon is called bulan, which also means month.",
+ '04-14':"Neptune's big moon Triton goes around its planet backwards.",
+ '04-15':"There is a place on the moon named Lacus Spei, the Lake of Hope.",
+ '04-16':"On this day in 1972, Apollo 16 set off to explore the moon's highlands.",
+ '04-17':"On this day in 1970, the Apollo 13 crew came home safely after using their moon lander as a lifeboat.",
+ '04-18':"July's full moon, the one in your birthday month, is often called the Buck Moon.",
+ '04-19':"Beethoven did not name the Moonlight Sonata. A critic compared it to moonlight on a lake, and the name stayed.",
+ '04-20':"The moon has a crater called Pythagoras, named after the Greek mathematician.",
+ '04-21':"The bright crater Tycho is about 108 million years old. Dinosaurs were alive when it formed.",
+ '04-22':"In Albanian, the moon is called hëna.",
+ '04-23':"The moon wobbles a little as it travels, so over time we can see about 59% of its surface.",
+ '04-24':"The moon has a crater called Galilaei, named after Galileo. It is surprisingly small for such a famous name.",
+ '04-25':"The word lunatic comes from luna. People once believed that the moon could cause madness.",
+ '04-26':"Many people in Europe see a man's face in the moon.",
+ '04-27':"In Persian, the moon is called mah.",
+ '04-28':"A rock brought home by Apollo 15 is about 4 billion years old. It is nicknamed the Genesis Rock.",
+ '04-29':"There is a place on the moon named Sinus Concordiae, the Bay of Harmony.",
+ '04-30':"Uranus's moon Miranda has a cliff that may be about 20 km high.",
+ '05-01':"The moon has a crater called Al-Biruni, named after the scholar who measured Earth and studied the stars 1,000 years ago.",
+ '05-02':"December's full moon is often called the Cold Moon.",
+ '05-03':"Studies have found no good evidence that a full moon makes people behave strangely.",
+ '05-04':"In Armenian, the moon is called lusin.",
+ '05-05':"Near the moon's equator, it is about 120°C by day and about -130°C at night.",
+ '05-06':"The moon has a crater called Copernicus, named after the astronomer who said that Earth goes around the sun.",
+ '05-07':"There is no weather on the moon. No rain, no wind, no clouds.",
+ '05-08':"In Portuguese, the moon is called lua.",
+ '05-09':"From the near side of the moon, Earth never sets. It stays in almost the same place in the sky.",
+ '05-10':"There is a place on the moon named Mare Anguis, the Serpent Sea.",
+ '05-11':"In Norse myth, the moon god Máni is chased across the sky by a wolf.",
+ '05-12':"The Apollo 11 plaque on the moon says that its crew came in peace for all mankind.",
+ '05-13':"The moon has a crater called Edison, named after the inventor Thomas Edison.",
+ '05-14':"Our moon is the fifth largest moon in the solar system.",
+ '05-15':"In Greek, the moon is called fengari.",
+ '05-16':"You can often see the moon in the daytime. It is up during the day about as often as at night.",
+ '05-17':"There is a place on the moon named Lacus Solitudinis, the Lake of Solitude.",
+ '05-18':"On this day in 1969, Apollo 10 left on the full practice trip for the first moon landing.",
+ '05-19':"A ring around the moon is made by tiny ice crystals high in the clouds.",
+ '05-20':"The moon's sky is black even in the daytime, because it has almost no air.",
+ '05-21':"The moon has a crater called Schrödinger, named after the physicist with the famous imaginary cat.",
+ '05-22':"On this day in 1969, the Apollo 10 lander, named Snoopy, flew to about 15 km above the moon, then turned back as planned.",
+ '05-23':"The moon is slightly egg-shaped, not perfectly round.",
+ '05-24':"There is a place on the moon named Mare Humorum, the Sea of Moisture.",
+ '05-25':"On this day in 1961, President Kennedy asked his country to land a person on the moon before the decade ended.",
+ '05-26':"The oldest known calendars counted time by the moon.",
+ '05-27':"The moon has a crater called Jules Verne, named after the writer who imagined a trip to the moon a century before Apollo.",
+ '05-28':"Ramadan begins and ends with the sighting of a new crescent moon.",
+ '05-29':"Walking to the moon without stopping would take about nine years.",
+ '05-30':"In Hawaiian, the moon is called mahina.",
+ '05-31':"At its average distance, all the other planets could just about fit side by side between Earth and the moon.",
+ '06-01':"There is a place on the moon named Lacus Veris, the Lake of Spring.",
+ '06-02':"On this day in 1966, Surveyor 1 became the first American spacecraft to land softly on the moon.",
+ '06-03':"A solar eclipse can happen only at new moon.",
+ '06-04':"The moon has a crater called Aldrin, named after Buzz Aldrin, the second person to walk on the moon.",
+ '06-05':"The moon is very slowly making our days longer, by about 2 milliseconds every century.",
+ '06-06':"In Esperanto, the moon is called luno.",
+ '06-07':"A full moon at its closest looks up to 14% wider than one at its farthest.",
+ '06-08':"The highest point on the moon is about 10.8 km above its average level. That is higher than Mount Everest is above the sea.",
+ '06-09':"The moon has a crater called Einstein, named after Albert Einstein.",
+ '06-10':"Jupiter's moon Callisto is one of the most heavily cratered places in the solar system.",
+ '06-11':"In Tamil, the moon is called nila.",
+ '06-12':"March's full moon is often called the Worm Moon, for the earthworms that appear as the ground thaws.",
+ '06-13':"There is a place on the moon named Sinus Honoris, the Bay of Honour.",
+ '06-14':"The first good maps of the moon seen through a telescope were drawn in the 1600s.",
+ '06-15':"You would weigh about one sixth of your Earth weight on the moon.",
+ '06-16':"The moon has a crater called Omar Khayyam, named after the Persian poet and mathematician.",
+ '06-17':"Aristotle noticed that Earth's shadow on the moon is always round. It was a clue that Earth is a sphere.",
+ '06-18':"On this day in 2009, the Lunar Reconnaissance Orbiter was launched. It has mapped the moon in amazing detail.",
+ '06-19':"In Mongolian, the moon is called sar.",
+ '06-20':"The new moon is up in the daytime sky, near the sun. That is why we cannot see it.",
+ '06-21':"The moon has a crater called Plato, named after the Greek philosopher. Its floor is unusually dark and smooth.",
+ '06-22':"The words moon and month come from the same ancient root.",
+ '06-23':"Some craters near the moon's poles have been in darkness for billions of years.",
+ '06-24':"In Dutch, the moon is called maan.",
+ '06-25':"On this day in 2024, Chang'e 6 brought home the first samples ever collected from the far side of the moon.",
+ '06-26':"Pluto's moon Charon is about half as wide as Pluto itself.",
+ '06-27':"There is a place on the moon named Mare Orientale, the Eastern Sea. It looks like a giant bullseye.",
+ '06-28':"August's full moon is often called the Sturgeon Moon, after a large fish.",
+ '06-29':"The moon has a crater called C. Herschel, named after Caroline Herschel, who discovered several comets.",
+ '06-30':"Debussy's Clair de Lune means moonlight in French.",
+ '07-01':"In Irish, the moon is called gealach.",
+ '07-02':"The dark patches are called seas, but they are plains of ancient, cooled lava.",
+ '07-03':"The far side of the moon is not always dark. It gets as much sunlight as the side we see.",
+ '07-04':"There is a place on the moon named Palus Somni, the Marsh of Sleep.",
+ '07-05':"The seven bright stars of the Pleiades are sometimes covered by the moon as it passes.",
+ '07-06':"In Tigrinya, the moon is called werhi.",
+ '07-07':"On the night you were born, the moon was a waxing crescent, 42% lit. Happy birthday, Feker.",
+ '07-08':"In Hindu tradition, the moon god Chandra rides across the sky in a chariot.",
+ '07-09':"There is a place on the moon named Mare Frigoris, the Sea of Cold. It is long and thin, near the north.",
+ '07-10':"Apollo 17 astronauts found bright orange soil. It was made of tiny beads of volcanic glass.",
+ '07-11':"Saturn's moon Hyperion looks like a sponge and tumbles as it travels.",
+ '07-12':"The moon has a crater called Tsiolkovskiy, named after the Russian teacher who dreamed up space rockets.",
+ '07-13':"A full moon rises at about the same time as the sun sets.",
+ '07-14':"In Swahili, the moon is called mwezi, which also means month.",
+ '07-15':"The full moon is around 400,000 times fainter than the sun.",
+ '07-16':"On this day in 1969, Apollo 11 lifted off for the moon.",
+ '07-17':"There is a place on the moon named Lacus Aestatis, the Lake of Summer.",
+ '07-18':"There is ice on the moon, hidden in craters near its poles where sunlight never reaches.",
+ '07-19':"The moon has an extremely thin layer of gas around it, called an exosphere.",
+ '07-20':"On this day in 1969, Apollo 11 landed on the moon, in the Sea of Tranquility.",
+ '07-21':"On this day in 1969, Neil Armstrong and Buzz Aldrin left the moon after less than a day on its surface.",
+ '07-22':"The moon has a crater called Heisenberg, named after the physicist Werner Heisenberg.",
+ '07-23':"When we see a new moon, someone on the moon would see a full Earth.",
+ '07-24':"On this day in 1969, the Apollo 11 crew splashed down in the Pacific Ocean.",
+ '07-25':"There is a place on the moon named Mare Imbrium, the Sea of Showers. It is more than 1,100 km wide.",
+ '07-26':"On this day in 1971, Apollo 15 left for the moon with the first moon car on board.",
+ '07-27':"In ancient Mesopotamia, the moon god was called Sin, or Nanna.",
+ '07-28':"The moon has a crater called Hypatia, named after the woman who taught mathematics and philosophy in ancient Alexandria.",
+ '07-29':"Three Apollo missions left moon cars behind. They are still parked there.",
+ '07-30':"In Korean, the moon is called dal.",
+ '07-31':"On this day in 1971, astronauts drove a car on the moon for the first time.",
+ '08-01':"Compared with the size of its planet, our moon is bigger than the moon of any other planet.",
+ '08-02':"On this day in 1971, David Scott dropped a hammer and a feather on the moon. With no air, they landed together.",
+ '08-03':"The same moon looks upside down in Australia compared with how it looks in Europe.",
+ '08-04':"There is a place on the moon named Lacus Somniorum, the Lake of Dreams.",
+ '08-05':"The moon looks orange near the horizon, because its light passes through more of our air.",
+ '08-06':"The moon has a crater called Shackleton, named after the polar explorer. It sits at the moon's south pole.",
+ '08-07':"Apollo astronauts said that moon dust smelled like burnt gunpowder.",
+ '08-08':"In Thai, the moon is called phra chan.",
+ '08-09':"It would take 81 moons to weigh as much as Earth.",
+ '08-10':"On this day in 1966, Lunar Orbiter 1 was launched to look for safe landing places.",
+ '08-11':"Jupiter's moon Ganymede is the largest moon in the solar system. It is even wider than the planet Mercury.",
+ '08-12':"The moon has a crater called Archimedes, named after the Greek mathematician.",
+ '08-13':"The date of Easter depends on the first full moon of spring.",
+ '08-14':"In Finnish, the moon is called kuu, which also means month.",
+ '08-15':"Twenty-four people flew to the moon in the Apollo missions. Three of them went twice.",
+ '08-16':"There is a place on the moon named Sinus Iridum, the Bay of Rainbows.",
+ '08-17':"The moon moves about 3.8 cm farther from Earth every year.",
+ '08-18':"Eclipses do not happen every month, because the moon's path is tilted by about 5 degrees.",
+ '08-19':"The moon has a crater called Cannon, named after Annie Jump Cannon, who classified hundreds of thousands of stars.",
+ '08-20':"Long ago the moon was much closer to Earth, and it would have looked bigger in the sky.",
+ '08-21':"In Icelandic, the moon is called tungl.",
+ '08-22':"Nobody had seen the far side of the moon until a spacecraft photographed it in 1959.",
+ '08-23':"On this day in 2023, India's Chandrayaan-3 landed near the moon's south pole.",
+ '08-24':"There is a place on the moon named Lacus Excellentiae, the Lake of Excellence.",
+ '08-25':"The moon has mountain ranges named after ones on Earth, such as the Alps and the Apennines.",
+ '08-26':"In Hebrew, the moon is called yareach.",
+ '08-27':"Saturn's moon Enceladus sprays water into space from cracks near its south pole.",
+ '08-28':"April's full moon is often called the Pink Moon, after a spring wildflower. It is not really pink.",
+ '08-29':"There is a place on the moon named Mare Insularum, the Sea of Islands.",
+ '08-30':"Leonardo da Vinci explained earthshine about 500 years ago.",
+ '08-31':"The moon has a crater called Pasteur, named after the scientist who showed how germs cause disease.",
+ '09-01':"The moon has its own earthquakes, called moonquakes. Some can shake for many minutes.",
+ '09-02':"In Yoruba, the moon is called oṣupa.",
+ '09-03':"The best time to see craters is not full moon. It is around the quarters, when the shadows are long.",
+ '09-04':"Waxing means the lit part is growing. Waning means it is getting smaller.",
+ '09-05':"There is a place on the moon named Lacus Bonitatis, the Lake of Goodness.",
+ '09-06':"The Romans called their moon goddess Luna. The Greeks called theirs Selene.",
+ '09-07':"The moon has a crater called Nobel, named after Alfred Nobel, who founded the Nobel Prizes.",
+ '09-08':"Those dark polar craters can be colder than -230°C.",
+ '09-09':"There is a place on the moon named Mare Fecunditatis, the Sea of Fertility.",
+ '09-10':"Mars has two small moons, Phobos and Deimos. Their names mean fear and terror.",
+ '09-11':"The full moon closest to the September equinox is called the Harvest Moon, because its light helped farmers work late.",
+ '09-12':"On this day in 1962, President Kennedy gave his famous speech about choosing to go to the moon.",
+ '09-13':"On this day in 1959, Luna 2 became the first object made by people to reach the moon.",
+ '09-14':"The moon has a crater called Armstrong, named after Neil Armstrong. It is near the place where he landed.",
+ '09-15':"Many corals release their eggs together on nights set by the moon.",
+ '09-16':"In Vietnamese, the moon is called trăng.",
+ '09-17':"The faint glow on the dark part of a crescent moon is sunlight reflected from Earth. It is called earthshine.",
+ '09-18':"On this day in 1968, two tortoises flew around the moon on Zond 5. They came home alive.",
+ '09-19':"There is a place on the moon named Lacus Gaudii, the Lake of Joy.",
+ '09-20':"The far side has very few dark seas. Its crust is thicker there.",
+ '09-21':"The moon has a crater called Clavius, named after a mathematician who helped create our calendar. It is so big that smaller craters sit inside it.",
+ '09-22':"When the moon passes in front of a star, the star vanishes in an instant, because the moon has no air to dim it.",
+ '09-23':"In ancient Egypt, Thoth was a god of the moon, of writing and of wisdom.",
+ '09-24':"In Lithuanian, the moon is called mėnulis.",
+ '09-25':"Scientists have grown small plants in soil brought back from the moon.",
+ '09-26':"The moon has a crater called Eratosthenes, named after the Greek scholar who measured the size of Earth.",
+ '09-27':"Saturn's tiny moon Pan is shaped a little like a dumpling.",
+ '09-28':"In Turkish, the moon is called ay, which also means month.",
+ '09-29':"A first quarter moon is highest in the sky at around sunset.",
+ '09-30':"A full moon is much more than twice as bright as a half moon, because the shadows on its surface disappear.",
+ '10-01':"There is a place on the moon named Sinus Medii, the Central Bay. It is near the middle of the side we see.",
+ '10-02':"The moon's gravity pulls on our oceans and is the main cause of the tides.",
+ '10-03':"The moon has a crater called Avicenna, named after the Persian doctor and thinker Ibn Sina.",
+ '10-04':"On this day in 1957, Sputnik became the first artificial moon of Earth.",
+ '10-05':"Moon dust is sharp like tiny pieces of glass, because no wind or water has smoothed it.",
+ '10-06':"In Georgian, the moon is called mtvare.",
+ '10-07':"On this day in 1959, Luna 3 took the first photographs of the moon's far side.",
+ '10-08':"The moon and Earth share the same oxygen fingerprint in their rocks. It is a clue that they were once close family.",
+ '10-09':"On this day in 2009, NASA crashed a rocket stage into a dark crater near the south pole and found water ice in the dust.",
+ '10-10':"In one Maya tradition, the moon is a goddess who holds a rabbit.",
+ '10-11':"On this day in 1968, Apollo 7 carried the first Apollo crew into space.",
+ '10-12':"There is a place on the moon named Mare Australe, the Southern Sea.",
+ '10-13':"The fastest anyone drove on the moon in the Apollo missions was about 18 km an hour.",
+ '10-14':"In Italian, the moon is called luna.",
+ '10-15':"Some asteroids have tiny moons of their own.",
+ '10-16':"There is a place on the moon named Mare Spumans, the Foaming Sea.",
+ '10-17':"Near the equator, a crescent moon can look like a smile or a little boat.",
+ '10-18':"The moon looks silver, but its real colour is mostly grey.",
+ '10-19':"The moon has a crater called Tesla, named after the inventor Nikola Tesla.",
+ '10-20':"The moon looks huge near the horizon, but that is a trick of the mind. It is not really bigger there.",
+ '10-21':"In Somali, the moon is called dayax.",
+ '10-22':"On this day in 2008, India launched Chandrayaan-1, its first mission to the moon.",
+ '10-23':"About 50 moons would fit inside Earth by volume.",
+ '10-24':"On this day in 2007, China launched Chang'e 1, its first mission to the moon.",
+ '10-25':"There is a place on the moon named Lacus Perseverantiae, the Lake of Perseverance.",
+ '10-26':"Saturn's moon Titan has a thick atmosphere, with rivers and lakes of liquid methane.",
+ '10-27':"The moon has a crater called Santos-Dumont, named after the Brazilian pioneer of flight.",
+ '10-28':"Lunar New Year usually falls on the second new moon after the winter solstice.",
+ '10-29':"Michael Collins said that he did not feel lonely behind the moon, even with no contact with Earth.",
+ '10-30':"There is a place on the moon named Mare Nubium, the Sea of Clouds.",
+ '10-31':"We always see the same side of the moon, because it turns once in the same time it takes to go around Earth.",
+ '11-01':"The moon has a crater called Icarus, named after the boy in the Greek myth who flew too close to the sun.",
+ '11-02':"A total lunar eclipse can last more than an hour and a half.",
+ '11-03':"In Tagalog, the moon is called buwan, which also means month.",
+ '11-04':"Volcanoes on the moon were most active more than 3 billion years ago.",
+ '11-05':"Apollo astronauts brought home 382 kg of moon rock and soil.",
+ '11-06':"There is a place on the moon named Lacus Temporis, the Lake of Time.",
+ '11-07':"The Straight Wall is a cliff on the moon about 110 km long. It throws a long dark shadow at sunrise.",
+ '11-08':"The moon has a crater called Da Vinci, named after Leonardo da Vinci.",
+ '11-09':"Saturn's moon Mimas has one giant crater that makes it look like the Death Star.",
+ '11-10':"In Samoan, the moon is called masina.",
+ '11-11':"May's full moon is often called the Flower Moon.",
+ '11-12':"Thomas Harriot drew the moon through a telescope in 1609, a few months before Galileo.",
+ '11-13':"The moon has a crater called Newton, named after Isaac Newton.",
+ '11-14':"On this day in 1969, Apollo 12 was struck by lightning twice just after launch, and still flew to the moon.",
+ '11-15':"The moon is a little more than a quarter as wide as Earth.",
+ '11-16':"On this day in 2022, Artemis I left Earth and sent an empty Orion capsule around the moon.",
+ '11-17':"On this day in 1970, Lunokhod 1 became the first robot to drive on the moon.",
+ '11-18':"In Hindi, the moon is called chand.",
+ '11-19':"On this day in 1969, Apollo 12 landed a short walk away from Surveyor 3, a robot that had been waiting there since 1967.",
+ '11-20':"The line between day and night on the moon is called the terminator.",
+ '11-21':"There is a place on the moon named Sinus Fidei, the Bay of Trust.",
+ '11-22':"The word crescent comes from a Latin word that means growing.",
+ '11-23':"The moon has a crater called Alhazen, named after Ibn al-Haytham, a pioneer in the study of light.",
+ '11-24':"In Chinese legend, a woman named Chang'e lives on the moon. China named its moon missions after her.",
+ '11-25':"Small meteoroids hit the moon all the time, and the flashes can sometimes be seen from Earth.",
+ '11-26':"In Quechua, the moon is called killa.",
+ '11-27':"The Martian moon Phobos goes around Mars about three times a day.",
+ '11-28':"The moon has a crater called Kepler, named after the astronomer who worked out the shape of the planets' orbits.",
+ '11-29':"The full moon after the Harvest Moon is called the Hunter's Moon.",
+ '11-30':"In German, the moon is called Mond.",
+ '12-01':"On this day in 2020, Chang'e 5 landed to collect the first new moon samples in over 40 years.",
+ '12-02':"Baby sea turtles find the ocean by crawling toward the brightest horizon, often moonlight on the water.",
+ '12-03':"From one full moon to the next takes about 29.5 days.",
+ '12-04':"There is a place on the moon named Mare Ingenii, the Sea of Cleverness. It is on the far side.",
+ '12-05':"One day on the moon, from sunrise to sunrise, lasts about 29.5 Earth days.",
+ '12-06':"The moon has a crater called Hubble, named after the astronomer Edwin Hubble.",
+ '12-07':"On this day in 1972, the Apollo 17 crew took the famous Blue Marble photo of Earth on their way to the moon.",
+ '12-08':"After the moon, Venus is the brightest thing in the night sky. The two often shine close together.",
+ '12-09':"In Polish, the moon is called księżyc.",
+ '12-10':"In Inca tradition, Mama Killa was the mother moon and protected women.",
+ '12-11':"On this day in 1972, Apollo 17 landed in the Taurus-Littrow valley.",
+ '12-12':"Hundreds of moon trees were grown on Earth from seeds that flew around the moon on Apollo 14.",
+ '12-13':"There is a place on the moon named Lacus Oblivionis, the Lake of Forgetfulness.",
+ '12-14':"On this day in 1972, Gene Cernan became the last Apollo astronaut to leave footprints on the moon.",
+ '12-15':"Mercury and Venus have no moons at all.",
+ '12-16':"In Amharic, the moon is called chereka.",
+ '12-17':"A last quarter moon rises around midnight.",
+ '12-18':"There is a place on the moon named Mare Vaporum, the Sea of Vapours.",
+ '12-19':"You can cover the whole moon with the tip of your little finger held at arm's length.",
+ '12-20':"The moon has a crater called H. G. Wells, named after the author of The First Men in the Moon.",
+ '12-21':"On this day in 1968, Apollo 8 took off, carrying the first people to travel to the moon.",
+ '12-22':"The sun is about 400 times wider than the moon and about 400 times farther away. That is why the moon can cover it in an eclipse.",
+ '12-23':"The moon has a small core of iron, partly melted.",
+ '12-24':"On this day in 1968, the Apollo 8 crew took Earthrise, the photo of Earth rising over the moon.",
+ '12-25':"On Christmas Day in 1968, the Apollo 8 crew were flying home from the moon.",
+ '12-26':"In Māori, the moon is called marama.",
+ '12-27':"The object that may have made the moon has a name, Theia. In Greek myth, Theia was the mother of the moon.",
+ '12-28':"There is a place on the moon named Lacus Autumni, the Lake of Autumn.",
+ '12-29':"The Mid-Autumn Festival in East Asia is a night to share mooncakes and admire the full moon with family.",
+ '12-30':"The moon has a crater called Daedalus, named after the inventor in Greek myth who made wings for his son Icarus.",
+ '12-31':"It took the Apollo astronauts about three days to reach the moon."
+};
+const factOn=d=>facts[`${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`];
+// ------------------------------------
+
+const $=i=>document.getElementById(i),R=Math.PI/180,DAY=864e5;
+// Sun-to-moon angle in degrees: 0 new, 90 first quarter, 180 full (Meeus, main terms)
+const angle=t=>{
+  const T=(t/DAY+2440587.5-2451545)/36525,s=x=>Math.sin(x*R),
+  D=297.8502+445267.1114*T,M=357.5291+35999.0503*T,m=134.9634+477198.8675*T;
+  return(((D+6.289*s(m)-2.1*s(M)+1.274*s(2*D-m)+.658*s(2*D)+.214*s(2*m)+.11*s(D))%360)+360)%360};
+const phase=t=>{
+  const a=angle(t),p=Math.round((1-Math.cos(a*R))*50),
+  n=a<7||a>353?'New moon':a<83?'Waxing crescent':a<97?'First quarter':a<173?'Waxing gibbous':a<187?'Full moon':a<263?'Waning gibbous':a<277?'Last quarter':'Waning crescent';
+  return{a,text:`${n}, ${p}% lit`}};
+const at=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,21).getTime()};
+const nice=t=>new Date(t).toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'});
+
+// Moon surface: brightness map with the real near-side seas and ray craters
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const G=Array.from({length:4096},rnd),g=(x,y)=>G[(y&63)*64+(x&63)],
+noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,h=y-j,u=f*f*(3-2*f),v=h*h*(3-2*h);
+  return(g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v},
+fbm=(x,y)=>noise(x,y)*.5+noise(x*2+9,y*2+5)*.27+noise(x*4+3,y*4)*.15+noise(x*8,y*8+7)*.08,
+sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const seas=[[-.27,.52,.3,.27],[.27,.46,.18,.17],[.48,.14,.25,.19],[.83,.29,.07,.11],[.76,-.1,.12,.18],[.55,-.27,.1,.1],[-.22,-.36,.21,.17],[-.58,-.4,.1,.12],[-.7,.2,.2,.4],[-.42,-.08,.22,.17],[.04,.05,.15,.09]];
+const rays=[[-.14,-.68,.05,.75],[-.33,.17,.045,.26],[-.6,.14,.03,.17],[-.67,.4,.03,.13],[.86,-.15,.03,.15]];
+const pits=Array.from({length:230},()=>{const a=rnd()*6.283,r=Math.sqrt(rnd())*.97;return[Math.cos(a)*r,Math.sin(a)*r,.008+.045*rnd()**3]});
+const N=460,alb=new Float32Array(N*N),hgt=new Float32Array(N*N);
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const x=i/N*2-1,y=1-j/N*2;if(x*x+y*y>1.02)continue;
+  const wx=x+(fbm(x*5+20,y*5+20)-.5)*.2,wy=y+(fbm(x*5+40,y*5+3)-.5)*.2;let k=0;
+  for(const[a,b,c,d]of seas)k=Math.max(k,1-sm(.72,1.35,Math.hypot((wx-a)/c,(wy-b)/d)));
+  let v=.74+(fbm(x*9+11,y*9+30)-.5)*.4-k*(.33+(fbm(x*6,y*6+50)-.5)*.2);
+  for(const[a,b,c,d]of rays){const r=Math.hypot(x-a,y-b),q=Math.atan2(y-b,x-a);
+    if(r<d)v+=(1-r/d)**1.5*.17*sm(.3,.85,noise(q*6+30,r*3+a*9+20));v+=.14*(1-sm(c*.3,c*1.9,r))}
+  alb[j*N+i]=v;hgt[j*N+i]=(1-k*.6)*fbm(x*20+60,y*20+60)*.018}
+for(const[a,b,c]of pits){const X=(a+1)/2*N,Y=(1-b)/2*N,r=c*N/2,e=Math.ceil(r*1.5);
+  for(let j=Math.max(0,Y-e|0);j<Math.min(N,Y+e);j++)for(let i=Math.max(0,X-e|0);i<Math.min(N,X+e);i++){
+    const q=Math.hypot(i-X,j-Y)/r;if(q<1.5){hgt[j*N+i]+=c*.22*(q<1?q*q-.6:.4*(1.5-q)*2);alb[j*N+i]+=q<1?-.02:.03*(1.5-q)}}}
+
+const moon=(c,a,S)=>{
+  c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S),d=im.data,lx=Math.sin(a*R),lz=-Math.cos(a*R);
+  for(let j=0;j<S;j++)for(let i=0;i<S;i++){
+    const u=(i+.5)/S*2-1,w=(j+.5)/S*2-1,r=Math.hypot(u,w);if(r>=1)continue;
+    const z=Math.sqrt(1-r*r),I=Math.min(N-2,Math.max(1,u*N/2+N/2|0)),J=Math.min(N-2,Math.max(1,w*N/2+N/2|0)),k=J*N+I,
+    dx=(hgt[k+1]-hgt[k-1])*N/4,dot=(u-dx)*lx+z*lz,
+    L=.055+sm(-.03,.2,dot)*(.8+.2*z),v=Math.min(1.08,alb[k]*1.12)*L*255,o=(j*S+i)*4;
+    d[o]=v+3;d[o+1]=v*.985+9;d[o+2]=v*.92+14;d[o+3]=255*Math.min(1,(1-r)*S/2)}
+  x.putImageData(im,0,0)};
+
+// Tonight
+const now=Date.now(),tn=phase(now);
+moon($('hero'),tn.a,760);$('tonight').textContent=`Tonight's moon: ${tn.text.toLowerCase()}`;
+
+// Our nights
+$('list').innerHTML=nights.map(()=>'<article class="night"><canvas aria-hidden="true"></canvas><div><h3></h3><p class="lit"></p><p class="msg"></p></div></article>').join('');
+[...$('list').children].forEach((e,i)=>{const[d,h,m,a,note]=nights[i],full=/^\d+-\d+-\d+$/.test(d),t=full?at(d):0,p=full?phase(t):{a:a??180}; // without a full date: the given moon, or a full one
+  moon(e.querySelector('canvas'),p.a,400);e.querySelector('h3').textContent=h;
+  e.querySelector('.lit').textContent=full?`${nice(t)}. ${p.text}`:note?`${d}. ${note}`:d;e.querySelector('.msg').textContent=m});
+
+// Week ahead and next full moon
+let f=now;while(!(angle(f)<180&&angle(f+36e5)>=180))f+=36e5;
+const mid=t=>new Date(t).setHours(0,0,0,0),left=Math.round((mid(f)-mid(now))/DAY);
+$('full').textContent=left?`${left} ${left===1?'night':'nights'} until the next full moon`:'The moon is full tonight';
+$('days').innerHTML=Array.from({length:7},()=>'<div><canvas aria-hidden="true"></canvas><span></span></div>').join('');
+[...$('days').children].forEach((e,i)=>{const d=new Date();d.setDate(d.getDate()+i);d.setHours(21,0,0,0);
+  moon(e.firstChild,angle(d.getTime()),200);e.lastChild.textContent=i?d.toLocaleDateString('en',{weekday:'short'}):'Today'});
+$('note').textContent=notes[new Date().getDay()];
+
+// Daily fact, and the notification that shows it once a day
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d},fact=factOn(ago(0)),ping=$('ping'),today=ago(0).toDateString();
+$('fact').textContent=fact;
+// Calendar: each date shows its moon and opens its message
+const pop=$('pop'),view=new Date(ago(0).getFullYear(),ago(0).getMonth(),1);
+const open=d=>{const t=new Date(d).setHours(21,0,0,0),p=phase(t);moon(pop.querySelector('canvas'),p.a,400);
+  $('popday').textContent=nice(t);$('popphase').textContent=p.text;$('popfact').textContent=factOn(d);pop.showModal()};
+const draw=()=>{const y=view.getFullYear(),m=view.getMonth(),n=new Date(y,m+1,0).getDate();
+  $('month').textContent=view.toLocaleDateString('en',{month:'long',year:'numeric'});
+  $('cal').innerHTML=Array.from({length:n},(_,i)=>`<button type="button"${i?'':` style="grid-column:${view.getDay()+1}"`}><canvas aria-hidden="true"></canvas>${i+1}</button>`).join('');
+  [...$('cal').children].forEach((e,i)=>{const d=new Date(y,m,i+1);moon(e.firstChild,angle(new Date(y,m,i+1,21).getTime()),64);
+    e.setAttribute('aria-label',nice(d));if(d.toDateString()===today)e.className='now';else if(m===6&&i===6)e.className='love';
+    e.addEventListener('click',()=>open(d))})};
+const turn=n=>{view.setMonth(view.getMonth()+n);draw()};
+$('wk').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${d}</span>`).join('');
+$('prev').addEventListener('click',()=>turn(-1));$('next').addEventListener('click',()=>turn(1));
+pop.querySelector('button').addEventListener('click',()=>pop.close());
+pop.addEventListener('click',e=>{if(e.target===pop){const b=pop.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)pop.close()}});
+draw();
+moon(ping.querySelector('canvas'),tn.a,140);ping.querySelector('span').textContent=fact;
+try{ping.hidden=localStorage.getItem('moonFactSeen')===today}catch{ping.hidden=false}
+const close=()=>{ping.hidden=true;try{localStorage.setItem('moonFactSeen',today)}catch{}};
+ping.querySelector('button').addEventListener('click',close);ping.querySelector('a').addEventListener('click',close);
+
+// Any night
+const show=()=>{const v=$('date').value;if(!v)return;const t=at(v),p=phase(t);moon($('pick'),p.a,560);$('found').textContent=`${nice(t)}. ${p.text}`};
+$('date').addEventListener('input',show);
+const start=s=>{$('date').value=s?.d||'2020-01-01';show()};
+window.claude?.hot?.snapshot?.(()=>({d:$('date').value}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+
+// Letter: full moon in a heart of stars
+moon($('fullmoon'),180,560);
+const pt=Array.from({length:16},(_,i)=>{const t=i/16*2*Math.PI;return[200+11.4*16*Math.sin(t)**3,190-11.4*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]});
+$('heart').innerHTML=`<polygon points="${pt.join(' ')}" fill="none" stroke="#ff9fae" stroke-opacity=".55" stroke-width="1.3"/>`+pt.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?3.2:5}" fill="#f1f0e4"/>`).join('');
+
+// Stars and moonlight on the water
+document.querySelectorAll('.stars').forEach(s=>s.innerHTML=Array.from({length:150},()=>`<circle cx="${rnd()*100}%" cy="${rnd()*70}%" r="${.4+1.3*rnd()**3}" fill="#f1f0e4" opacity="${.3+.7*rnd()}"/>`).join(''));
+// Keep stars out from behind the words
+const clear=()=>{const b=[...document.querySelectorAll('header h1,header p,.words h2,.words p')].map(e=>e.getBoundingClientRect());
+  document.querySelectorAll('.stars circle').forEach(c=>{const q=c.getBoundingClientRect();c.style.visibility=b.some(k=>q.right>k.left-6&&q.left<k.right+6&&q.bottom>k.top-4&&q.top<k.bottom+4)?'hidden':''})};
+clear();addEventListener('resize',clear);document.fonts?.ready.then(clear);
+$('glint').innerHTML=Array.from({length:70},()=>{const y=84+rnd()*200,w=8+rnd()*(y-60)*.3,x=640+(rnd()+rnd()-1)*(60+y*.75);return`<path d="M${x-w} ${y}h${w*2}" stroke-width="${1+y/130}" opacity="${.15+.5*rnd()}"/>`}).join('');
+}
+</script>
+</body>
+</html>
