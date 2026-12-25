@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Yene Chereka</title>
-<meta name="claude:search" content="A romantic moon website: a moonlit sea with tonight's real moon phase, special dates each shown with the moon from that night, the week ahead with a small nightly note, a daily moon fact that pops up like a notification, a calendar where tapping a date opens its message, a picker for any date, and a love letter under a full moon. Deep sea blue and silver with rose. Also a moon phase gift page or digital love letter.">
+<meta name="claude:search" content="A romantic moon website: a moonlit sea with tonight's real moon phase, special dates each shown with the moon from that night, the week ahead with a small nightly note, a daily moon fact that pops up like a notification, a calendar where tapping a date opens its message, a picker for any date, open-when letters in envelopes, a falling star with small promises, soft music, and a love letter under a full moon. Deep sea blue and silver with rose. Also a moon phase gift page or digital love letter.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital@0;1&family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
@@ -85,6 +85,25 @@ dialog .note{font-size:23px;margin:16px auto 0}
 #ping button{width:44px;height:44px;margin-top:-8px;border:0;border-radius:50%;background:none;color:inherit;font:26px/1 "Alegreya Sans",sans-serif;cursor:pointer}
 #ping :focus-visible{outline-color:#0b2a35}
 @media(prefers-reduced-motion:no-preference){#ping{animation:up .6s 1.2s both}@keyframes up{from{transform:translateY(140%)}}}
+#env{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,2.4vw,44px);margin-top:36px}
+@media(min-width:680px){#env{grid-template-columns:repeat(3,1fr)}}
+#env button{align-self:start;text-wrap:balance;padding:0;border:0;background:none;color:inherit;font:500 1.06em/1.25 "Alegreya Sans",sans-serif;cursor:pointer;text-align:center}
+#env svg{display:block;width:100%;margin-bottom:12px;transition:transform .3s}
+#env button:hover svg{transform:translateY(-6px)}
+#env .read .seal{opacity:.35}
+#paper{background:var(--silver);color:#12303a;text-align:left}
+#paper p{font:clamp(19px,1.5vw,28px)/1.5 Alegreya,Georgia,serif}
+#wish{position:relative;overflow:hidden;background:linear-gradient(var(--deep),#0f3a47 55%,var(--deep));text-align:center}
+#wish .wrap{position:relative}#wish p{margin-inline:auto}
+.field{position:relative;height:clamp(210px,34svh,420px);margin-top:20px}
+#star{position:absolute;left:42%;top:30%;width:clamp(120px,11vw,210px);padding:0;border:0;background:none;cursor:pointer}
+#star svg{display:block;width:100%}
+#promise{min-height:2.700em}
+#music{position:fixed;z-index:4;top:14px;right:14px;display:flex;align-items:center;gap:8px;min-width:48px;height:48px;padding:0 13px;border:1px solid #6d9698;border-radius:24px;background:#0b2a35e6;color:var(--silver);font:500 16px/1 "Alegreya Sans",sans-serif;cursor:pointer}
+#music svg{width:21px;fill:none;stroke:currentColor;stroke-width:2}
+#music[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#3a0d18}
+@media(max-width:679px){#music span{display:none}}
+@media(prefers-reduced-motion:no-preference){#star.idle svg{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translate(12px,9px)}}#star.gone{transition:transform .7s ease-in,opacity .7s;transform:translate(340px,210px);opacity:0}}
 footer{position:relative;text-align:center;margin-top:70px;padding:30px 18px 38px;background:#061920}
 footer p{margin:0 auto}
 /* Computers: fill the screen and scale up with it */
@@ -182,6 +201,22 @@ dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,1
   <canvas id="pick" role="img" aria-label="The moon on the chosen night"></canvas>
 </div></section>
 
+<section id="open"><div class="wrap">
+  <h2>Open when...</h2>
+  <p>Little letters for the moments I can't be next to you.</p>
+  <div id="env"></div>
+</div></section>
+
+<section id="wish">
+  <svg class="stars" aria-hidden="true"></svg>
+  <div class="wrap">
+    <h2>Catch a falling star</h2>
+    <p>Tap the star. Each one carries a small promise.</p>
+    <div class="field"><button type="button" id="star" aria-label="Catch the falling star"><svg viewBox="0 0 160 100" aria-hidden="true"><defs><linearGradient id="tail"><stop stop-color="#ff9fae" stop-opacity="0"/><stop offset="1" stop-color="#f1f0e4"/></linearGradient></defs><path fill="url(#tail)" d="M4 6L128 62L118 80Z"/><path fill="#f1f0e4" d="M124 46l7 16 17 2-13 12 4 17-15-9-15 9 4-17-13-12 17-2z"/></svg></button></div>
+    <p class="note" id="promise" aria-live="polite">Make a wish first.</p>
+  </div>
+</section>
+
 <section id="letter">
   <svg class="stars" aria-hidden="true"></svg>
   <div class="wrap page">
@@ -207,6 +242,12 @@ dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,1
   <p class="lit" id="popphase"></p>
   <p class="note" id="popfact"></p>
 </dialog>
+<dialog id="paper" aria-labelledby="papertitle">
+  <button type="button" aria-label="Close">&times;</button>
+  <h3 id="papertitle"></h3>
+  <p id="papertext"></p>
+</dialog>
+<button type="button" id="music" aria-pressed="false" aria-label="Play soft music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg><span>Play music</span></button>
 <aside id="ping" aria-label="Today's moon fact" hidden>
   <canvas aria-hidden="true"></canvas>
   <a href="#facts"><strong>Moon fact for today</strong><span></span></a>
@@ -221,6 +262,15 @@ const nights=[
  ['2022','Our first text','One small message, and you became part of my life.']
 ];
 const notes=['Rest well tonight. I am thinking of you.','New week, same moon, same me loving you.','If today was heavy, let the moon hold it for a while.','Halfway through the week. Look up for me.','I hope something made you laugh today.','Save me a seat under the sky tonight.','No plans needed. Just you, me and the moon.'];
+const letters=[
+ ['you miss me','Close your eyes for a moment. I am probably thinking of you right now. Then look for the moon. If you can see it, we are looking at the same sky, and I am not as far away as it feels.'],
+ ['you\'re sad','You don\'t have to be strong tonight. Cry if you need to, rest if you can, and call me if you want to. Even the moon disappears for a night, and it always comes back. So will your light.'],
+ ['you can\'t sleep','Put the phone down after this one. Breathe in slowly, breathe out slowly. Nothing needs to be solved tonight. Imagine us in that little boat, with the water quiet and the moon above us. I\'ve got you. Sleep now.'],
+ ['you\'re happy','I wish I could see your face right now. Keep this feeling, and then tell me everything, even the small details. Your happy days are my favourite stories.'],
+ ['we have argued','I may be upset, but I am still yours. One bad night doesn\'t change how I feel about you. Let\'s talk when we are both calm. I would rather understand you than win.'],
+ ['you doubt yourself','I wish you could see yourself the way I see you. You are kinder, stronger and more beautiful than you think. The moon doesn\'t know how bright it is either.']
+];
+const promises=['I promise to listen, even when I don\'t know what to say.','I promise to look at the moon with you as often as I can.','I promise to celebrate your small wins like big ones.','I promise to say sorry when I am wrong.','I promise to make you laugh on the hard days.','I promise to be on your side.','I promise to remember the little things you tell me.','I promise to be patient with you, and with us.','I promise to tell you the truth, gently.','I promise to keep choosing you.','I promise to give you space when you need it, and a hug when you don\'t.','I promise to never stop learning who you are.'];
 // One moon fact for every date of the year (month-day)
 const facts={
  '01-01':"Footprints on the moon can last for millions of years, because there is no wind or rain to wipe them away.",
@@ -702,6 +752,42 @@ const start=s=>{if(/^\d{4}-\d\d-\d\d$/.test(s?.d))picked=s.d;const[y,m]=picked.s
 window.claude?.hot?.snapshot?.(()=>({d:picked}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 
+// Open when: envelopes
+const paper=$('paper');
+$('env').innerHTML=letters.map(()=>'<button type="button"><svg viewBox="0 0 300 200" aria-hidden="true"><rect x="4" y="4" width="292" height="192" rx="12" fill="#f1f0e4"/><path d="M6 192L118 96M294 192L182 96" stroke="#b9c4b9" stroke-width="2.5"/><path d="M8 8H292Q296 14 290 20L162 122Q150 131 138 122L10 20Q4 14 8 8Z" fill="#dfe2d3" stroke="#b9c4b9" stroke-width="2.5"/><g class="seal"><circle cx="150" cy="118" r="25" fill="#ff9fae"/><path d="M150 131C126 116 137 103 150 112C163 103 174 116 150 131Z" fill="#3a0d18"/></g></svg><span></span></button>').join('');
+[...$('env').children].forEach((e,i)=>{const[w,t]=letters[i];e.lastChild.textContent='Open when '+w;
+  e.addEventListener('click',()=>{e.classList.add('read');$('papertitle').textContent='Open when '+w;$('papertext').textContent=t;paper.showModal()})});
+paper.querySelector('button').addEventListener('click',()=>paper.close());
+paper.addEventListener('click',e=>{if(e.target===paper){const b=paper.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)paper.close()}});
+
+// Falling star: a promise each time, then a new star somewhere else
+const star=$('star');let turnNo=Math.floor(Math.random()*promises.length),busy=false;star.className='idle';
+star.addEventListener('click',()=>{if(busy)return;busy=true;$('promise').textContent=promises[turnNo++%promises.length];star.className='gone';
+  setTimeout(()=>{const f=star.parentNode;star.style.left=Math.random()*(f.clientWidth-star.offsetWidth)+'px';star.style.top=Math.random()*(f.clientHeight-star.offsetHeight)+'px';star.className='idle';busy=false},900)});
+
+// Soft music: an original music-box piece, made by the page itself
+let ac,out,timer,next=0,bar=0;
+const hz=n=>440*2**((n-69)/12),
+chords=[[53,57,60,64],[48,55,60,64],[57,60,64,67],[55,59,62,67],[53,57,60,67],[52,55,60,67],[50,57,60,65],[55,60,62,67]],
+tune=[[76,0,72,0,79,0],[76,0,0,74,72,0],[72,0,76,0,81,0],[79,0,0,74,0,0],[77,0,76,0,72,0],[79,0,0,76,72,0],[74,0,77,0,81,0],[79,0,74,0,0,0]],
+tone=(n,t,len,vol,type,rise)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(n);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)},
+score=()=>{while(next<ac.currentTime+5){const c=chords[bar%8],b=.72;
+  c.forEach((n,i)=>{tone(n,next,5.4,.035,'sine',1.4);tone(n+12,next+i*b*1.5,2.8,.03,'sine',.01)});
+  tune[bar%8].forEach((n,i)=>{if(n){const t=next+i*b;tone(n,t,2.6,.075,'sine',.008);tone(n+12,t,1.2,.016,'triangle',.005)}});
+  next+=6*b;bar++}},
+music=$('music');
+music.addEventListener('click',async()=>{const on=music.getAttribute('aria-pressed')!=='true';
+  try{
+    if(on){
+      if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.8;
+        const d=ac.createDelay(1),f=ac.createGain(),l=ac.createBiquadFilter();d.delayTime.value=.48;f.gain.value=.34;l.type='lowpass';l.frequency.value=2200;
+        out.connect(ac.destination);out.connect(d);d.connect(l).connect(f);f.connect(d);f.connect(ac.destination);next=ac.currentTime+.1}
+      await ac.resume();score();timer=setInterval(score,1000)
+    }else{clearInterval(timer);await ac.suspend()}
+    music.setAttribute('aria-pressed',on);music.setAttribute('aria-label',on?'Pause music':'Play soft music');music.lastChild.textContent=on?'Pause':'Play music'
+  }catch{music.lastChild.textContent='Music unavailable'}});
+
 // Letter: full moon in a heart of stars
 moon($('fullmoon'),180,760);
 const pt=Array.from({length:16},(_,i)=>{const t=i/16*2*Math.PI;return[200+11.4*16*Math.sin(t)**3,190-11.4*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]});
@@ -710,7 +796,7 @@ $('heart').innerHTML=`<polygon points="${pt.join(' ')}" fill="none" stroke="#ff9
 // Stars and moonlight on the water
 document.querySelectorAll('.stars').forEach(s=>s.innerHTML=Array.from({length:150},()=>`<circle cx="${rnd()*100}%" cy="${rnd()*70}%" r="${.4+1.3*rnd()**3}" fill="#f1f0e4" opacity="${.3+.7*rnd()}"/>`).join(''));
 // Keep stars out from behind the words
-const clear=()=>{const b=[...document.querySelectorAll('header h1,header p,.words h2,.words p')].map(e=>e.getBoundingClientRect());
+const clear=()=>{const b=[...document.querySelectorAll('header h1,header p,.words h2,.words p,#wish h2,#wish p')].map(e=>e.getBoundingClientRect());
   document.querySelectorAll('.stars circle').forEach(c=>{const q=c.getBoundingClientRect();c.style.visibility=b.some(k=>q.right>k.left-6&&q.left<k.right+6&&q.bottom>k.top-4&&q.top<k.bottom+4)?'hidden':''})};
 clear();addEventListener('resize',clear);document.fonts?.ready.then(clear);
 $('glint').innerHTML=Array.from({length:70},()=>{const y=84+rnd()*200,w=8+rnd()*(y-60)*.3,x=640+(rnd()+rnd()-1)*(60+y*.75);return`<path d="M${x-w} ${y}h${w*2}" stroke-width="${1+y/130}" opacity="${.15+.5*rnd()}"/>`}).join('');
