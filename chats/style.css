@@ -137,3 +137,6 @@ nav a,nav a[aria-current]{flex:1;flex-direction:column;gap:3px;padding:7px 0 5px
 .dayhead h1{font-size:1.5rem}.dayhead .row{width:100%}.dayhead .btn{flex:1}.bub{max-width:82%}.star{min-width:40px;min-height:40px}
 .page h1{font-size:2rem}.find>*{flex:1 1 40%}.find input{flex:1 1 100%;font-size:16px}.facts{gap:22px 18px}.facts b{font-size:1.85rem}}
 @media(min-width:1100px){.stats>.facts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* conversation page */
+.sky{display:none}.dayname>span{display:block}.moonline{color:var(--soft);font-size:.95rem}.moon{width:5.5rem;height:5.5rem;border-radius:50%;background:#1c1024;flex:none}.dayname{margin-right:auto}.dayhead{justify-content:flex-start}
+.dayend{margin-top:32px;display:grid;justify-items:center;gap:14px}.dayend>span{color:var(--hot);font-size:1.5rem}

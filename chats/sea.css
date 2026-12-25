@@ -16,3 +16,27 @@ nav a[aria-current]{background:var(--hot);color:#3a0d18}
 #lock #err{color:var(--hot);min-height:1.5em}#lock a{color:var(--soft)}
 #relock{padding:.35em 1.1em}
 #lock .see{display:flex;align-items:center;gap:10px;color:var(--soft)}#lock .see input{width:20px;height:20px;accent-color:var(--hot)}
+
+/* ---- a moonlit, rosy night behind everything ---- */
+:root,:root:root{--bg:#0a1c2b;--card:#1b2c45;--line:#4a4262;--soft:#d3c6d3;--bar:#c4748c;--mark:#8d3f58}
+body{background:#0a1c2b}
+.sky{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#081a27,#14233f 38%,#3a2a51 72%,#74405f)}
+.sky i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff6ea;opacity:var(--o)}
+.sky b{position:absolute;bottom:-40px;font-size:var(--z);font-weight:400;color:#ff9fae;opacity:0}
+header{background:#0a1c2bee}.chapter,.hero+.chapter,.side{background:#1b2c45cc}.note{background:linear-gradient(120deg,#ffe3df,#f6eee4)}
+.hero{background:linear-gradient(#071a23,#1d2a4a 55%,#6b3f62)}
+.cal button{background:color-mix(in srgb,#b04e6b calc(var(--h)*1%),#22304b)}.cal button:disabled{background:none}
+.dayhead{flex-direction:column;justify-content:center;text-align:center;gap:14px;margin-bottom:34px}.dayname{margin:0}
+.moon{width:clamp(120px,11vw,190px);height:auto;aspect-ratio:1;background:#0d1a2a;box-shadow:0 0 70px 8px #f6dfe04d}
+.dayhead h1{font-size:clamp(1.7rem,2.6vw,2.7rem)}.moonline{color:var(--hot);font-size:1.05rem;margin-top:4px}
+.bub{background:linear-gradient(135deg,#fffaf0,#f1e4e4);color:#3b2133;box-shadow:0 6px 18px -10px #000a;font-size:1.06rem}
+.me .bub{background:linear-gradient(135deg,#ffb3bd,#f0859c);color:#3a0d18}
+.bub.media,.me .bub.media{background:#ffffff14;color:#f1dfe4;border-color:#ff9fae88;box-shadow:none}
+.dear .bub{position:relative;box-shadow:0 0 26px -2px #ff9faeb0}
+.dear .bub::after{content:"♥";position:absolute;top:-.62em;right:-.3em;font-size:1.05rem;line-height:1;color:#ff5f7f;text-shadow:0 0 3px #fff8}.dear.me .bub::after{right:auto;left:-.3em}
+.stamp,.sys{color:#d9cbd8}.sys{font-style:italic}.star{color:#ffc1ca}
+#lock{background:linear-gradient(#081a27,#14233f 45%,#5f3a5c)}
+@media(prefers-reduced-motion:no-preference){.sky i{animation:tw 7s ease-in-out var(--d) infinite}.sky b{animation:rise var(--t) linear var(--d) infinite}
+@keyframes tw{50%{opacity:calc(var(--o)*.35)}}@keyframes rise{8%{opacity:.26}80%{opacity:.16}to{transform:translate(30px,-105vh) rotate(18deg);opacity:0}}}
+@media(max-width:760px){nav{background:#1b2c45}.moon{width:116px}.dayhead{gap:10px}}
+.hero{background:none}

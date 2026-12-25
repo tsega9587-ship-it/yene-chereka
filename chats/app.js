@@ -107,6 +107,61 @@ function story() {
   }
 }
 
+// ---- the real moon of each night, drawn the same way as on Yene Chereka ----
+const Moon = (() => {
+const R=Math.PI/180,DAY=864e5;
+const angle=t=>{
+  const T=(t/DAY+2440587.5-2451545)/36525,s=x=>Math.sin(x*R),
+  D=297.8502+445267.1114*T,M=357.5291+35999.0503*T,m=134.9634+477198.8675*T;
+  return(((D+6.289*s(m)-2.1*s(M)+1.274*s(2*D-m)+.658*s(2*D)+.214*s(2*m)+.11*s(D))%360)+360)%360};
+const phase=t=>{
+  const a=angle(t),p=Math.round((1-Math.cos(a*R))*50),
+  n=a<7||a>353?'New moon':a<83?'Waxing crescent':a<97?'First quarter':a<173?'Waxing gibbous':a<187?'Full moon':a<263?'Waning gibbous':a<277?'Last quarter':'Waning crescent';
+  return{a,text:`${n}, ${p}% lit`}};
+let ready;
+const paint=()=>{
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const G=Array.from({length:4096},rnd),g=(x,y)=>G[(y&63)*64+(x&63)],
+noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,h=y-j,u=f*f*(3-2*f),v=h*h*(3-2*h);
+  return(g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v},
+fbm=(x,y)=>noise(x,y)*.5+noise(x*2+9,y*2+5)*.27+noise(x*4+3,y*4)*.15+noise(x*8,y*8+7)*.08,
+sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const seas=[[-.27,.52,.3,.27],[.27,.46,.18,.17],[.48,.14,.25,.19],[.83,.29,.07,.11],[.76,-.1,.12,.18],[.55,-.27,.1,.1],[-.22,-.36,.21,.17],[-.58,-.4,.1,.12],[-.7,.2,.2,.4],[-.42,-.08,.22,.17],[.04,.05,.15,.09]];
+const rays=[[-.14,-.68,.05,.75],[-.33,.17,.045,.26],[-.6,.14,.03,.17],[-.67,.4,.03,.13],[.86,-.15,.03,.15]];
+const pits=Array.from({length:230},()=>{const a=rnd()*6.283,r=Math.sqrt(rnd())*.97;return[Math.cos(a)*r,Math.sin(a)*r,.008+.045*rnd()**3]});
+const N=360,alb=new Float32Array(N*N),hgt=new Float32Array(N*N);
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const x=i/N*2-1,y=1-j/N*2;if(x*x+y*y>1.02)continue;
+  const wx=x+(fbm(x*5+20,y*5+20)-.5)*.2,wy=y+(fbm(x*5+40,y*5+3)-.5)*.2;let k=0;
+  for(const[a,b,c,d]of seas)k=Math.max(k,1-sm(.72,1.35,Math.hypot((wx-a)/c,(wy-b)/d)));
+  let v=.74+(fbm(x*9+11,y*9+30)-.5)*.4-k*(.33+(fbm(x*6,y*6+50)-.5)*.2);
+  for(const[a,b,c,d]of rays){const r=Math.hypot(x-a,y-b),q=Math.atan2(y-b,x-a);
+    if(r<d)v+=(1-r/d)**1.5*.17*sm(.3,.85,noise(q*6+30,r*3+a*9+20));v+=.14*(1-sm(c*.3,c*1.9,r))}
+  alb[j*N+i]=v;hgt[j*N+i]=(1-k*.6)*fbm(x*20+60,y*20+60)*.018}
+for(const[a,b,c]of pits){const X=(a+1)/2*N,Y=(1-b)/2*N,r=c*N/2,e=Math.ceil(r*1.5);
+  for(let j=Math.max(0,Y-e|0);j<Math.min(N,Y+e);j++)for(let i=Math.max(0,X-e|0);i<Math.min(N,X+e);i++){
+    const q=Math.hypot(i-X,j-Y)/r;if(q<1.5){hgt[j*N+i]+=c*.22*(q<1?q*q-.6:.4*(1.5-q)*2);alb[j*N+i]+=q<1?-.02:.03*(1.5-q)}}}
+
+const moon=(c,a,S)=>{
+  c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S),d=im.data,lx=Math.sin(a*R),lz=-Math.cos(a*R);
+  for(let j=0;j<S;j++)for(let i=0;i<S;i++){
+    const u=(i+.5)/S*2-1,w=(j+.5)/S*2-1,r=Math.hypot(u,w);if(r>=1)continue;
+    const z=Math.sqrt(1-r*r),I=Math.min(N-2,Math.max(1,u*N/2+N/2|0)),J=Math.min(N-2,Math.max(1,w*N/2+N/2|0)),k=J*N+I,
+    dx=(hgt[k+1]-hgt[k-1])*N/4,dot=(u-dx)*lx+z*lz,
+    L=.055+sm(-.03,.2,dot)*(.8+.2*z),v=Math.min(1.08,alb[k]*1.12)*L*255,o=(j*S+i)*4;
+    d[o]=v+3;d[o+1]=v*.985+9;d[o+2]=v*.92+14;d[o+3]=255*Math.min(1,(1-r)*S/2)}
+  x.putImageData(im,0,0)};
+
+
+return moon};
+return{phase,draw:(c,a,S)=>(ready=ready||paint())(c,a,S)};
+})();
+const rand = (n => () => (n = n * 16807 % 2147483647) / 2147483647)(11);
+document.body.prepend(h('div', { class: 'sky', 'aria-hidden': 'true' },
+  Array.from({ length: 90 }, () => h('i', { style: `left:${(rand() * 100).toFixed(1)}%;top:${(rand() * 88).toFixed(1)}%;--s:${(1 + 2 * rand() ** 3).toFixed(1)}px;--o:${(.25 + .65 * rand()).toFixed(2)};--d:${(-8 * rand()).toFixed(1)}s` })),
+  Array.from({ length: 9 }, (_, i) => h('b', { style: `left:${(4 + i * 11 + rand() * 5).toFixed(1)}%;--z:${(14 + rand() * 20).toFixed(0)}px;--t:${(20 + rand() * 16).toFixed(0)}s;--d:${(-34 * rand()).toFixed(0)}s` }, '♥'))));
+const dear = /❤|♥|💕|💖|💗|💞|😘|😍|🥰|\bl(o|u)ve?\b|\bf[ei]?k[ei]?r[eiy]?\b|yene (fkr|feker|konjo|hiwot)|ewed(e|i)?(sh|h)al|nafk|ፍቅር|እወድ|ናፍቅ/iu;
+
 // ---- chat ----
 const safeLink = u => /^https?:\/\//i.test(u || '');
 function callText(r) {
@@ -118,7 +173,7 @@ function message(k, i, r, target) {
   const id = k + ':' + i, cls = id === target ? ' target' : '';
   if (r[3] === 'c') return h('div', { class: 'sys' + cls, id }, callText(r) + ' · ' + clock(r[2]));
   if (r[3] === 'n') return h('div', { class: 'sys' + cls, id }, (r[4].startsWith('Message') ? '' : N[r[0]] + ': ') + r[4]);
-  return h('div', { class: 'msg' + (r[0] ? '' : ' me') + cls, id },
+  return h('div', { class: 'msg' + (r[0] ? '' : ' me') + (r[3] === 't' && dear.test(r[4]) ? ' dear' : '') + cls, id },
     h('div', { class: 'bub' + (r[3] === 'm' && !r[5] ? ' media' : ''), title: clock(r[2]) }, r[4],
       safeLink(r[5]) ? h('a', { href: r[5], target: '_blank', rel: 'noopener noreferrer' }, 'Open link') : r[5] ? h('span', { class: 're' }, `\n[${r[5]}]`) : null),
     r[6] && h('span', { class: 're' }, r[6]), star(id));
@@ -141,7 +196,9 @@ async function chat(day, target, live) {
   const at = days.indexOf(day), step = () => h('div', { class: 'row' },
     h('button', { class: 'btn', type: 'button', disabled: at === 0, onclick: () => go(days[at - 1]) }, 'Previous day'),
     h('button', { class: 'btn', type: 'button', disabled: at === days.length - 1, onclick: () => go(days[at + 1]) }, 'Next day'));
-  const log = h('div'); let last = null;
+  const log = h('div', { class: 'log' }); let last = null;
+  const tonight = Moon.phase(Date.parse(day + 'T18:00:00Z')), moonBox = h('canvas', { class: 'moon', role: 'img', 'aria-label': `The moon that night: ${tonight.text}` });
+  Moon.draw(moonBox, tonight.a, 320);
   rows.forEach((r, i) => {
     if (dayOf(k, r) !== day) return;
     const bubble = r[3] !== 'c' && r[3] !== 'n';
@@ -149,8 +206,8 @@ async function chat(day, target, live) {
     log.append(message(k, i, r, target)); last = bubble ? r : null;
   });
   main.append(h('div', { class: 'chat' }, h('details', { class: 'side', open: innerWidth > 760 }, h('summary', {}, 'Choose another day'), sel, cal),
-    h('section', {}, h('div', { class: 'dayhead' }, h('div', {}, h('h1', {}, nice(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), h('span', { class: 'soft' }, `${fmt(M.days[day])} messages in ${M.daily[day][0]} ${M.daily[day][0] === 1 ? 'conversation' : 'conversations'}`)), step()),
-      log, h('div', { style: 'margin-top:28px' }, step()))));
+    h('section', {}, h('div', { class: 'dayhead' }, moonBox, h('div', { class: 'dayname' }, h('h1', {}, nice(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), h('span', { class: 'soft' }, `${fmt(M.days[day])} messages in ${M.daily[day][0]} ${M.daily[day][0] === 1 ? 'conversation' : 'conversations'}`), h('span', { class: 'moonline' }, `${tonight.text} above us that night`)), step()),
+      log, h('div', { class: 'dayend' }, h('span', { 'aria-hidden': 'true' }, '♥'), step()))));
   if (target) document.getElementById(target)?.scrollIntoView({ block: 'center' });
 }
 
