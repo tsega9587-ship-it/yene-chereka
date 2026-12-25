@@ -102,7 +102,7 @@ dialog .note{font-size:23px;margin:16px auto 0}
 #music{position:fixed;z-index:4;top:14px;right:14px;display:flex;align-items:center;gap:8px;min-width:48px;height:48px;padding:0 13px;border:1px solid #6d9698;border-radius:24px;background:#0b2a35e6;color:var(--silver);font:500 16px/1 "Alegreya Sans",sans-serif;cursor:pointer}
 #music svg{width:21px;fill:none;stroke:currentColor;stroke-width:2}
 #music[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#3a0d18}
-@media(max-width:679px){#music span{display:none}}
+@media(max-width:679px){#music:not(.say) span{display:none}}
 @media(prefers-reduced-motion:no-preference){#star.idle svg{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translate(12px,9px)}}#star.gone{transition:transform .7s ease-in,opacity .7s;transform:translate(340px,210px);opacity:0}}
 footer{position:relative;text-align:center;margin-top:70px;padding:30px 18px 38px;background:#061920}
 footer p{margin:0 auto}
@@ -247,6 +247,7 @@ dialog{width:min(90vw,clamp(440px,30vw,640px))}dialog canvas{width:clamp(150px,1
   <h3 id="papertitle"></h3>
   <p id="papertext"></p>
 </dialog>
+<audio id="song" src="music.wav" loop preload="none"></audio>
 <button type="button" id="music" aria-pressed="false" aria-label="Play soft music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg><span>Play music</span></button>
 <aside id="ping" aria-label="Today's moon fact" hidden>
   <canvas aria-hidden="true"></canvas>
@@ -765,28 +766,15 @@ const star=$('star');let turnNo=Math.floor(Math.random()*promises.length),busy=f
 star.addEventListener('click',()=>{if(busy)return;busy=true;$('promise').textContent=promises[turnNo++%promises.length];star.className='gone';
   setTimeout(()=>{const f=star.parentNode;star.style.left=Math.random()*(f.clientWidth-star.offsetWidth)+'px';star.style.top=Math.random()*(f.clientHeight-star.offsetHeight)+'px';star.className='idle';busy=false},900)});
 
-// Soft music: an original music-box piece, made by the page itself
-let ac,out,timer,next=0,bar=0;
-const hz=n=>440*2**((n-69)/12),
-chords=[[53,57,60,64],[48,55,60,64],[57,60,64,67],[55,59,62,67],[53,57,60,67],[52,55,60,67],[50,57,60,65],[55,60,62,67]],
-tune=[[76,0,72,0,79,0],[76,0,0,74,72,0],[72,0,76,0,81,0],[79,0,0,74,0,0],[77,0,76,0,72,0],[79,0,0,76,72,0],[74,0,77,0,81,0],[79,0,74,0,0,0]],
-tone=(n,t,len,vol,type,rise)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(n);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)},
-score=()=>{while(next<ac.currentTime+5){const c=chords[bar%8],b=.72;
-  c.forEach((n,i)=>{tone(n,next,5.4,.035,'sine',1.4);tone(n+12,next+i*b*1.5,2.8,.03,'sine',.01)});
-  tune[bar%8].forEach((n,i)=>{if(n){const t=next+i*b;tone(n,t,2.6,.075,'sine',.008);tone(n+12,t,1.2,.016,'triangle',.005)}});
-  next+=6*b;bar++}},
-music=$('music');
-music.addEventListener('click',async()=>{const on=music.getAttribute('aria-pressed')!=='true';
-  try{
-    if(on){
-      if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.8;
-        const d=ac.createDelay(1),f=ac.createGain(),l=ac.createBiquadFilter();d.delayTime.value=.48;f.gain.value=.34;l.type='lowpass';l.frequency.value=2200;
-        out.connect(ac.destination);out.connect(d);d.connect(l).connect(f);f.connect(d);f.connect(ac.destination);next=ac.currentTime+.1}
-      await ac.resume();score();timer=setInterval(score,1000)
-    }else{clearInterval(timer);await ac.suspend()}
-    music.setAttribute('aria-pressed',on);music.setAttribute('aria-label',on?'Pause music':'Play soft music');music.lastChild.textContent=on?'Pause':'Play music'
-  }catch{music.lastChild.textContent='Music unavailable'}});
+// Soft music: an original music-box piece in music.wav, played as normal media so phones allow it
+const music=$('music'),song=$('song');
+const label=(on,text)=>{music.setAttribute('aria-pressed',on);music.setAttribute('aria-label',on?'Pause music':'Play soft music');music.lastChild.textContent=text;music.classList.remove('say')};
+music.addEventListener('click',()=>{
+  if(!song.paused){song.pause();return}
+  music.lastChild.textContent='Loading';music.classList.add('say');
+  song.play().catch(()=>{label(false,'Tap again');music.classList.add('say')})});
+song.addEventListener('playing',()=>label(true,'Pause'));
+song.addEventListener('pause',()=>label(false,'Play music'));
 
 // Letter: full moon in a heart of stars
 moon($('fullmoon'),180,760);
