@@ -1,7 +1,6 @@
 /* Same night sea as Yene Chereka */
 :root,:root:root{color-scheme:dark;--bg:#082029;--card:#0e3440;--ink:#f1f0e4;--soft:#b9cfce;--line:#24505c;--a:#2f6b77;--a-ink:#f7f6ec;--b:#f1f0e4;--b-ink:#12303a;--hot:#ff9fae;--bar:#7fa9aa;--mark:#8a4356;--serif:Marcellus,Georgia,"Nyala","Noto Serif Ethiopic",serif;--sans:"Alegreya Sans",Candara,"Segoe UI","Ebrima","Noto Sans Ethiopic",system-ui,sans-serif}
 [hidden]{display:none!important}
-body{font-size:17px}
 nav a[aria-current]{background:var(--hot);color:#3a0d18}
 .hero{background:linear-gradient(#071a23,#0f3a47 65%,#3f6a70);box-shadow:none}.hero h1,.memory h2,.chapter h2,.page>h1,.dayhead h1,.sec h2,.brand{font-style:normal}
 .hero p{color:#dfe8e0}.hero small{color:#c7d8d5}.wire{stroke:#6d9698}.cap{fill:#6d9698}
@@ -13,8 +12,7 @@ nav a[aria-current]{background:var(--hot);color:#3a0d18}
 #lock form{display:grid;gap:16px;width:min(100%,340px)}#lock p{margin:0;color:var(--soft)}
 #lock label{display:grid;gap:6px;text-align:left}
 #lock input{width:100%;padding:13px 18px;border:1px solid #6d9698;border-radius:16px;background:#082029;color:var(--ink);font-size:18px}
-#lock #pin{text-align:center;letter-spacing:.35em;font-size:24px}
 #open{min-height:50px;border:0;border-radius:30px;background:var(--hot);color:#3a0d18;font-weight:700;cursor:pointer}#open:disabled{opacity:.7;cursor:wait}
 #lock #err{color:var(--hot);min-height:1.5em}#lock a{color:var(--soft)}
-#relock{padding:6px 16px}
-@media(max-width:760px){header{position:sticky}#relock{position:absolute;right:16px;top:6px;padding:4px 14px;font-size:14px}}
+#relock{padding:.35em 1.1em}
+#lock .see{display:flex;align-items:center;gap:10px;color:var(--soft)}#lock .see input{width:20px;height:20px;accent-color:var(--hot)}

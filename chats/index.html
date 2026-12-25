@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Our chats</title>
@@ -15,19 +15,25 @@
 <div id="lock">
   <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="70" fill="#f1f0e4"/><g fill="#c9cfc3"><circle cx="76" cy="72" r="16"/><circle cx="124" cy="66" r="10"/><circle cx="66" cy="112" r="9"/><circle cx="136" cy="118" r="14"/></g><circle cx="100" cy="94" r="13" fill="#082029"/><path fill="#082029" d="M94 98h12l8 38H86Z"/></svg>
   <h1>Our chats</h1>
-  <form id="form" novalidate>
-    <p id="say">Type our PIN to open the door.</p>
-    <label id="linkbox" hidden>Private link <input id="link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here"></label>
-    <label>PIN <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>
-    <button id="open" type="submit">Open the door</button>
+  <form id="form" method="post" novalidate>
+    <p id="say">Sign in to open the door.</p>
+    <label>Username <input id="user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"></label>
+    <label>Password <input id="pass" type="password" autocomplete="current-password" maxlength="100"></label>
+    <label class="see"><input id="see" type="checkbox"> Show password</label>
+    <button id="open" type="submit" disabled>Open the door</button>
     <p id="err" role="alert"></p>
   </form>
   <a href="../">Back to the moon</a>
 </div>
 <header hidden>
+  <a class="home" href="../" aria-label="Back to Yene Chereka">&lsaquo; Moon</a>
   <a class="brand" href="#story" id="brand"></a>
   <nav aria-label="Sections">
-    <a href="#story">Story</a><a href="#chat">Chat</a><a href="#search">Search</a><a href="#favorites">Favorites</a><a href="#numbers">Numbers</a>
+    <a href="#story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4 7 7 0 0 0 20 14.5Z"/></svg>Story</a>
+    <a href="#chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4Z"/></svg>Chat</a>
+    <a href="#search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg>Search</a>
+    <a href="#favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11Z"/></svg>Favorites</a>
+    <a href="#numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Numbers</a>
   </nav>
   <button class="btn" type="button" id="relock">Lock</button>
 </header>

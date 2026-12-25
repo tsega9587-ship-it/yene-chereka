@@ -52,13 +52,13 @@ const star = (id, after) => {
 // ---- string lights: one bulb per month ----
 const g = (tag, props, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e; };
 function lights() {
-  const W = main.clientWidth < 640 ? 380 : 1080, small = W < 640, per = Math.ceil(monthKeys.length / 3), gap = small ? 44 : 54, sag = small ? 20 : 34;
-  const max = Math.max(...Object.values(perMonth)), svg = g('svg', { viewBox: `0 0 ${W} ${gap * 3 + sag + 14}`, class: 'lights', 'aria-hidden': 'true' });
-  for (let s = 0; s < 3; s++) {
+  const cw = innerWidth, W = cw < 700 ? 390 : cw < 1200 ? 1100 : 1700, small = W < 640, rows = W > 1200 ? 2 : small ? 4 : 3, per = Math.ceil(monthKeys.length / rows), gap = small ? 46 : W > 1200 ? 84 : 58, sag = small ? 20 : W > 1200 ? 60 : 38;
+  const max = Math.max(...Object.values(perMonth)), svg = g('svg', { viewBox: `0 0 ${W} ${gap * rows + sag + 14}`, class: 'lights', 'aria-hidden': 'true' });
+  for (let s = 0; s < rows; s++) {
     const top = 8 + s * gap, y = t => top + sag * 4 * t * (1 - t);
     svg.append(g('path', { d: `M0 ${top} Q${W / 2} ${top + sag * 2} ${W} ${top}`, class: 'wire' }));
     monthKeys.slice(s * per, s * per + per).forEach((k, i) => {
-      const t = (i + .5) / per, x = t * W, on = .12 + .88 * Math.sqrt(perMonth[k] / max), b = small ? 4 : 6, cy = y(t) + b + 5;
+      const t = (i + .5) / per, x = t * W, on = .12 + .88 * Math.sqrt(perMonth[k] / max), b = small ? 5 : W > 1200 ? 8.5 : 6.5, cy = y(t) + b + 5;
       const title = g('title', {}); title.textContent = `${monthName(k)}: ${fmt(perMonth[k])} messages`;
       svg.append(g('a', { href: '#chat/' + days.find(d => d.startsWith(k)), tabindex: '-1', class: 'bulb', style: `--on:${on.toFixed(2)};--wait:${(i * 7 + s * 3) % 11 * -.6}s` }, title,
         g('circle', { cx: x, cy, r: b * 3, class: 'glow' }), g('rect', { x: x - 1.5, y: y(t), width: 3, height: 5, class: 'cap' }), g('ellipse', { cx: x, cy, rx: b * .8, ry: b, class: 'glass' })));
@@ -70,8 +70,10 @@ function memory() {
   if (!M.loved.length) return null;
   const box = h('a', { class: 'note' }), again = h('button', { class: 'btn', type: 'button', onclick: () => pick() }, 'Another one');
   const pick = async () => {
-    const id = M.loved[Math.floor(Math.random() * M.loved.length)], [k, i] = parts(id);
-    try { const r = (await load(k))[i]; box.href = `#chat/${dayOf(k, r)}/${id}`; box.replaceChildren(h('q', {}, r[4]), h('small', {}, `${N[r[0]]}, ${nice(dayOf(k, r))}  ${r[6]}`)); }
+    try {
+      let id, k, r; // skip very short messages and empty attachments
+      for (let n = 0; n < 40; n++) { let i; id = M.loved[Math.floor(Math.random() * M.loved.length)]; [k, i] = parts(id); r = (await load(k))[i]; if (r[4].length >= 16 && !/sent an attachment/.test(r[4])) break; }
+      box.href = `#chat/${dayOf(k, r)}/${id}`; box.replaceChildren(h('q', {}, r[4]), h('small', {}, `${N[r[0]]}, ${nice(dayOf(k, r))}  ${r[6]}`)); }
     catch { box.textContent = 'This memory could not be opened.'; }
   };
   pick();
@@ -81,7 +83,7 @@ function memory() {
 // ---- story ----
 function monthBars(keys) {
   const max = Math.max(...keys.map(k => perMonth[k] || 0), 1);
-  return h('div', {}, h('div', { class: 'months' }, keys.map(k => perMonth[k]
+  return h('div', { class: 'bars', style: `max-width:${Math.max(keys.length * 4, 14)}rem` }, h('div', { class: 'months' }, keys.map(k => perMonth[k]
     ? h('a', { href: '#chat/' + days.find(d => d.startsWith(k)), title: `${monthName(k)}: ${fmt(perMonth[k])} messages`, 'aria-label': `${monthName(k)}, ${fmt(perMonth[k])} messages` }, h('i', { style: `height:${perMonth[k] / max * 100}%` }))
     : h('a', {}))), h('div', { class: 'ends' }, h('span', {}, monthName(keys[0])), keys.length > 1 && h('span', {}, monthName(keys.at(-1)))));
 }
@@ -90,10 +92,11 @@ function story() {
   main.append(h('section', { class: 'hero' }, lights(), h('h1', {}, C.title),
     h('p', {}, `${fmt(M.total)} messages on ${fmt(days.length)} days, and ${fmt(since)} days since the first “${M.milestones[0].text}”.`),
     h('small', {}, 'One light for each month. The brighter it glows, the more we talked.')), memory() || '');
+  const list = h('div', { class: 'chapters' }); main.append(list);
   for (const c of C.chapters) {
     const ds = days.filter(d => d.slice(0, 7) >= c.from && d.slice(0, 7) <= c.to); if (!ds.length) continue;
     const ms = M.milestones.filter(m => m.day.slice(0, 7) >= c.from && m.day.slice(0, 7) <= c.to);
-    main.append(h('section', { class: 'chapter' },
+    list.append(h('section', { class: 'chapter' },
       h('div', {}, h('h2', {}, c.title),
         h('div', { class: 'soft' }, `${fmt(ds.reduce((n, d) => n + M.days[d], 0))} messages on ${fmt(ds.length)} days`),
         c.note && h('p', {}, c.note), h('a', { class: 'btn', href: '#chat/' + ds[0] }, 'Read from here')),
@@ -145,7 +148,7 @@ async function chat(day, target, live) {
     if (bubble && (!last || last[0] !== r[0] || r[2] - last[2] > 15)) log.append(h('div', { class: 'stamp' + (r[0] ? '' : ' me') }, `${N[r[0]]}, ${clock(r[2])}`));
     log.append(message(k, i, r, target)); last = bubble ? r : null;
   });
-  main.append(h('div', { class: 'chat' }, h('aside', { class: 'side' }, sel, cal),
+  main.append(h('div', { class: 'chat' }, h('details', { class: 'side', open: innerWidth > 760 }, h('summary', {}, 'Choose another day'), sel, cal),
     h('section', {}, h('div', { class: 'dayhead' }, h('div', {}, h('h1', {}, nice(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), h('span', { class: 'soft' }, `${fmt(M.days[day])} messages in ${M.daily[day][0]} ${M.daily[day][0] === 1 ? 'conversation' : 'conversations'}`)), step()),
       log, h('div', { style: 'margin-top:28px' }, step()))));
   if (target) document.getElementById(target)?.scrollIntoView({ block: 'center' });
@@ -209,7 +212,7 @@ async function favorites(live) {
 function everyDay() {
   const sum = days.reduce((n, d) => n + M.daily[d][0], 0), most = days.reduce((a, b) => M.daily[b][0] > M.daily[a][0] ? b : a);
   const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
-  const box = h('div'), sel = h('select', { 'aria-label': 'Month', onchange: () => draw(sel.value) });
+  const box = h('div', { class: 'daybox' }), sel = h('select', { 'aria-label': 'Month', onchange: () => draw(sel.value) });
   for (const y of [...new Set(monthKeys.map(m => m.slice(0, 4)))].reverse())
     sel.append(h('optgroup', { label: y }, monthKeys.filter(m => m.startsWith(y)).reverse().map(m => h('option', { value: m }, monthName(m)))));
   const chart = (title, list, val, word) => {
@@ -243,7 +246,7 @@ function everyDay() {
 function numbers() {
   const fact = (n, t) => h('div', {}, h('b', { class: 'num' }, n), h('span', { class: 'soft' }, t)), s = M.stats;
   const pct = M.sent.map(x => x / M.total * 100), peak = M.hours.indexOf(Math.max(...M.hours)), hr = x => clock((x % 24) * 60).replace(':00', '');
-  main.append(h('section', { class: 'page' }, h('h1', {}, 'Our numbers'),
+  main.append(h('section', { class: 'page stats' }, h('h1', {}, 'Our numbers'),
     h('div', { class: 'facts' }, fact(fmt(M.total), 'messages'), fact(fmt(Math.round(M.total / days.length)), 'messages on average, on days we talked'),
       fact(`${fmt(M.streak.n)} days`, `longest run without missing a day, ${nice(M.streak.from)} to ${nice(M.streak.to)}`), fact(fmt(M.busiest[1]), `messages on the busiest day, ${nice(M.busiest[0])}`),
       fact(fmt(s.calls), 'calls started'), fact(`${fmt(Math.round(s.callSeconds / 3600))} hours`, 'on calls that show a length'), fact(fmt(s.photos), 'photos sent'), fact(fmt(s.videos), 'videos sent'), fact(fmt(s.voice), 'voice messages')),
@@ -266,4 +269,6 @@ async function show() {
 }
 document.title = C.title; document.getElementById('brand').textContent = C.title;
 addEventListener('hashchange', show); show();
+const size = () => innerWidth < 700 ? 0 : innerWidth < 1200 ? 1 : 2; let was = size();
+addEventListener('resize', () => { if (size() !== was) { was = size(); if (document.querySelector('.hero')) show(); } });
 })();
