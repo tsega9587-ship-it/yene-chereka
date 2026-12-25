@@ -1,12 +1,21 @@
 // Opens the locked chats in the browser. The username and password never leave this device.
 (() => {
+const APP = document.currentScript.dataset.app;
 const $ = i => document.getElementById(i);
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), text = s => new TextEncoder().encode(s);
 try { localStorage.removeItem('our-chats-link'); } catch {} // the old private link is no longer used
 if (location.hash.startsWith('#k=')) history.replaceState(null, '', location.pathname);
 
 const unseal = async (key, aad, buf) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12), additionalData: text(aad) }, key, buf.slice(12)));
-const get = async (url, opt) => { const r = await fetch(url, opt); if (!r.ok) throw new Error('net'); return r; };
+// Slow or broken connections: give up on a stuck download and try again, three times in all.
+const get = async (url, opt) => {
+  for (let n = 0; ; n++) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 25000);
+    try { const r = await fetch(url, { ...opt, signal: stop.signal }); if (!r.ok) throw new Error('net'); const b = await r.arrayBuffer(); return new Response(b); }
+    catch { if (n === 2) throw new Error('net'); await new Promise(ok => setTimeout(ok, 700 * (n + 1))); }
+    finally { clearTimeout(t); }
+  }
+};
 const unpack = async bytes => JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 
 async function open(user, pass) {
@@ -31,9 +40,9 @@ $('form').addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = 'Opening…';
   try {
     await open(user, pass); $('pass').value = '';
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = APP; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('net')); }; document.body.append(s); });
     document.body.classList.remove('locked'); $('lock').remove();
     document.querySelector('header').hidden = false; $('main').hidden = false;
-    const s = document.createElement('script'); s.src = 'app.js'; document.body.append(s);
   } catch (x) {
     err.textContent = x.message === 'login' ? 'That username and password don’t match. Check both and try again.' : 'The chats could not be loaded. Check your internet connection and try again.';
     btn.disabled = false; btn.textContent = 'Open the door'; $('pass').select();

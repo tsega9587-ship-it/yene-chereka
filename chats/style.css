@@ -140,3 +140,4 @@ nav a,nav a[aria-current]{flex:1;flex-direction:column;gap:3px;padding:7px 0 5px
 /* conversation page */
 .sky{display:none}.dayname>span{display:block}.moonline{color:var(--soft);font-size:.95rem}.moon{width:5.5rem;height:5.5rem;border-radius:50%;background:#1c1024;flex:none}.dayname{margin-right:auto}.dayhead{justify-content:flex-start}
 .dayend{margin-top:32px;display:grid;justify-items:center;gap:14px}.dayend>span{color:var(--hot);font-size:1.5rem}
+.wait{display:grid;justify-items:center;gap:12px;text-align:center;padding:16vh 16px;font-size:1.15rem;color:var(--soft)}.wait>span{font-size:2.4rem;color:var(--hot)}@media(prefers-reduced-motion:no-preference){.wait>span{animation:beat 1.1s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.25)}}}

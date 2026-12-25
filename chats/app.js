@@ -33,6 +33,8 @@ const load = k => store[k] ? Promise.resolve(store[k]) : waiting[k] = waiting[k]
 const parts = id => { const [k, i] = id.split(':'); return [k, +i]; };
 const dayOf = (k, r) => `${k}-${String(r[1]).padStart(2, '0')}`;
 
+const waiting_ = t => { const e = h('p', { class: 'wait', role: 'status' }, h('span', { 'aria-hidden': 'true' }, '♥'), t); main.append(e); return e; };
+
 // ---- favorites ----
 let favs;
 try { favs = new Set(JSON.parse(localStorage.getItem('our-favorites')) || window.SAVED_FAVORITES || []); }
@@ -180,7 +182,7 @@ function message(k, i, r, target) {
 }
 async function chat(day, target, live) {
   if (!M.days[day]) day = days.at(-1);
-  const k = day.slice(0, 7), rows = await load(k); if (!live()) return;
+  const k = day.slice(0, 7), wait = waiting_(`Opening ${monthName(k)}…`), rows = await load(k); if (!live()) return; wait.remove();
   const go = d => { location.hash = '#chat/' + d; };
   const sel = h('select', { 'aria-label': 'Month', onchange: e => go(days.find(d => d.startsWith(e.target.value))) });
   for (const y of [...new Set(monthKeys.map(m => m.slice(0, 4)))].reverse())
@@ -198,7 +200,7 @@ async function chat(day, target, live) {
     h('button', { class: 'btn', type: 'button', disabled: at === days.length - 1, onclick: () => go(days[at + 1]) }, 'Next day'));
   const log = h('div', { class: 'log' }); let last = null;
   const tonight = Moon.phase(Date.parse(day + 'T18:00:00Z')), moonBox = h('canvas', { class: 'moon', role: 'img', 'aria-label': `The moon that night: ${tonight.text}` });
-  Moon.draw(moonBox, tonight.a, 320);
+  try { Moon.draw(moonBox, tonight.a, 320); } catch { moonBox.hidden = true; } // never let the moon hide the messages
   rows.forEach((r, i) => {
     if (dayOf(k, r) !== day) return;
     const bubble = r[3] !== 'c' && r[3] !== 'n';
@@ -247,7 +249,8 @@ async function search(live) {
   who.addEventListener('change', run); order.addEventListener('change', run); run();
 }
 async function favorites(live) {
-  await Promise.all([...new Set([...favs, ...M.loved].map(id => parts(id)[0]))].filter(k => perMonth[k]).map(load)); if (!live()) return;
+  const wait = waiting_('Opening your favorites…');
+  await Promise.all([...new Set([...favs, ...M.loved].map(id => parts(id)[0]))].filter(k => perMonth[k]).map(load)); if (!live()) return; wait.remove();
   const get = id => { const [k, i] = parts(id); return store[k]?.[i]; };
   const list = h('div'), count = h('p', { class: 'soft', role: 'status' });
   const save = h('button', { class: 'btn', type: 'button', onclick: () => {
@@ -322,10 +325,11 @@ async function show() {
   document.querySelectorAll('nav a').forEach(x => x.getAttribute('href') === '#' + page ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   main.replaceChildren(); scrollTo(0, 0);
   try { await ({ story, numbers, chat: () => chat(a, b, live), search: () => search(live), favorites: () => favorites(live) }[page] || story)(); }
-  catch (e) { if (live()) main.replaceChildren(h('p', { role: 'alert' }, e.message + (window.openMonth ? '. Check your internet connection, then reload.' : '. Check that the data folder is next to index.html, then reload.'))); }
+  catch (e) { if (live()) main.replaceChildren(h('div', { class: 'wait' }, h('p', { role: 'alert' }, e.message + (window.openMonth ? '. Check your internet connection.' : '. Check that the data folder is next to index.html.')), h('button', { class: 'btn', type: 'button', onclick: show }, 'Try again'))); }
 }
 document.title = C.title; document.getElementById('brand').textContent = C.title;
 addEventListener('hashchange', show); show();
+load(monthKeys.at(-1)).catch(() => {}); // the newest month is ready before Chat is pressed
 const size = () => innerWidth < 700 ? 0 : innerWidth < 1200 ? 1 : 2; let was = size();
 addEventListener('resize', () => { if (size() !== was) { was = size(); if (document.querySelector('.hero')) show(); } });
 })();
